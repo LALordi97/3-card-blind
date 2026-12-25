@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>3-Card Blind</title>
-<meta name="claude:search" content="Rundenverwaltung und Regeln für 3-Card Blind (3CB), ein Magic-Format mit Decks aus drei Karten. Man versiegelt Decks geheim, deckt sie gemeinsam auf, trägt Ergebnisse jeder gegen jeden ein, sieht die Rangliste und führt eine Bannliste. Weinrote Seite mit gefächerten Karten.">
+<meta name="claude:search" content="Rundenverwaltung und Regeln für 3-Card Blind (3CB), ein Magic-Format mit Decks aus drei Karten. Man eröffnet einen Online-Raum oder spielt an einem Gerät, versiegelt Decks geheim, deckt sie gemeinsam auf, trägt Ergebnisse jeder gegen jeden ein, sieht die Rangliste und führt eine Bannliste. Weinrote Seite mit gefächerten Karten.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap">
 <style>
@@ -53,17 +53,23 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 <main>
 <section class="band" id="runde">
 <div class="row" id="demo" hidden><p>Das ist eine Beispielrunde mit erfundenen Spielern.</p><button id="own">Eigene Runde starten</button></div>
+<style>#room{border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-bottom:28px}#room p{margin:0 0 12px}#rj{display:flex;gap:10px}#rj input{width:8em;text-transform:uppercase}#rc{font-size:30px;font-weight:700;letter-spacing:.12em}#rin .row{margin-bottom:8px}</style>
+<div id="room">
+<div id="rout"><h3>Online spielen</h3><p>Eine Person eröffnet einen Raum und schickt den Link in den Chat. Danach gibt jeder sein Deck am eigenen Gerät ein.</p><div class="row"><button class="go" id="mkr">Raum eröffnen</button><form id="rj"><input id="rk" maxlength="5" placeholder="Raumcode" aria-label="Raumcode" autocapitalize="characters" autocomplete="off"><button>Beitreten</button></form></div></div>
+<div id="roff" hidden><h3>Online spielen</h3><p style="margin:0">Räume gibt es auf <a href="https://lalordi97.github.io/3-card-blind/">lalordi97.github.io/3-card-blind</a>. Hier spielt ihr an einem Gerät.</p></div>
+<div id="rin" hidden><div class="row"><h3 style="margin:0">Raum</h3><span id="rc"></span><button class="go" id="lnk">Link kopieren</button><button id="bye">Raum verlassen</button></div><p id="rs" role="status" style="margin:0"></p><input id="url" readonly hidden aria-label="Link zum Raum"></div>
+<p class="msg" id="m0" role="status" style="margin:6px 0 0"></p></div>
 <h2 id="rt">Runde 1</h2>
 <div id="seal">
-<div><h3>Deck versiegeln</h3><form id="f" autocomplete="off">
+<div><h3 id="ft">Deck versiegeln</h3><form id="f" autocomplete="off">
 <label>Name<input id="nm" maxlength="30"></label>
 <div class="c3"><label>Karte 1<input id="c1" maxlength="60"></label><label>Karte 2<input id="c2" maxlength="60"></label><label>Karte 3<input id="c3" maxlength="60"></label></div>
 <p class="mute" style="margin:0">Englische Kartennamen verwenden, sonst greift die Bannliste nicht. Dieselbe Karte darf mehrfach vorkommen.</p>
-<div class="row"><button class="go" type="submit">Versiegeln</button><button type="button" id="mk">Als Code kopieren</button></div></form>
+<div class="row"><button class="go" type="submit" id="fs">Versiegeln</button><button type="button" id="mk">Als Code kopieren</button></div></form>
 <p class="msg" id="m1" role="status"></p>
 <textarea id="out" rows="3" readonly hidden aria-label="Dein Deck-Code"></textarea></div>
 <div><h3>Versiegelte Decks</h3><ul id="pl"></ul><button class="go" id="rev">Alle aufdecken</button>
-<details><summary>Mitspieler sitzen nicht am selben Gerät?</summary><p>Jeder tippt sein Deck bei sich ein, kopiert den Code und schickt ihn in den Chat. Einer fügt hier alle Codes ein und deckt auf. Der Code verdeckt das Deck nur vor neugierigen Blicken, er ist keine echte Verschlüsselung.</p>
+<p class="msg" id="m4" role="status"></p><details id="codes"><summary>Mitspieler sitzen nicht am selben Gerät?</summary><p>Jeder tippt sein Deck bei sich ein, kopiert den Code und schickt ihn in den Chat. Einer fügt hier alle Codes ein und deckt auf. Der Code verdeckt das Deck nur vor neugierigen Blicken, er ist keine echte Verschlüsselung.</p>
 <label>Codes einfügen<textarea id="inp" rows="3"></textarea></label><p></p><button id="add">Codes übernehmen</button><p class="msg" id="m2" role="status"></p></details></div>
 </div>
 <style>
@@ -99,7 +105,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 <ol id="ex"><li><b>Zug 1</b>Forest legen.</li><li><b>Zug 2</b>Zweiter Forest, Grizzly Bears (2/2) wirken.</li><li><b>Ab Zug 3</b>Jeden Zug für 2 angreifen. Ohne Gegenwehr ist der Gegner in Zug 12 tot.</li></ol>
 </section></main>
 <style>footer{background:var(--deep);color:#fff}footer a{color:#fff}footer p{margin:0;max-width:none}</style>
-<footer class="band"><p>Regeln nach <a href="https://mtg.wiki/page/3-Card_Blind">MTG Wiki</a> und <a href="https://sites.google.com/view/3-card-blind/format-info/rules">3-Card Blind</a>. Inoffizielles Fanprojekt, nicht mit Wizards of the Coast verbunden. Der Spielstand bleibt in deinem Browser.</p></footer>
+<footer class="band"><p>Regeln nach <a href="https://mtg.wiki/page/3-Card_Blind">MTG Wiki</a> und <a href="https://sites.google.com/view/3-card-blind/format-info/rules">3-Card Blind</a>. Inoffizielles Fanprojekt, nicht mit Wizards of the Coast verbunden. Im Online-Raum verbinden sich die Browser direkt miteinander, ohne eigenen Server.</p></footer>
 
 <script>
 {
@@ -117,19 +123,23 @@ const sample=()=>({...fresh(),demo:true,open:true,players:[
  {id:'s',name:'Spike',cards:['Golgari Rot Farm','Treetop Village','Putrefy']}],
  res:{'t>j':'t','j>t':'j','t>s':'s','s>t':'s','j>s':'s','s>j':'s'}});
 let S;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// R: Online-Raum oder null. role 'host' führt den Stand, 'guest' schickt nur Aktionen.
+let R=null;
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const save=()=>{if(!R)ls.set(KEY,S);else if(R.role==='host')ls.set('3cb-host',{code:R.code,S})};
 const banned=c=>S.ban.some(b=>norm(b)===norm(c));
 const check=p=>{
+ if(p.name==='=')return 'Bitte einen anderen Namen wählen.';
  if(!p.name)return 'Bitte einen Namen eingeben.';
  if(p.cards.length!==3||p.cards.some(c=>!c))return 'Es müssen genau drei Karten sein.';
  const b=p.cards.find(banned);if(b)return b+' ist gebannt.';
  return ''};
 const form=()=>({name:$('nm').value.trim(),cards:['c1','c2','c3'].map(i=>$(i).value.trim())});
 const clear=()=>['nm','c1','c2','c3'].forEach(i=>$(i).value='');
-const put=p=>{
- const o=S.players.find(x=>norm(x.name)===norm(p.name));
- if(o){o.cards=p.cards;for(const k in S.res)if(k.split('>').includes(o.id))delete S.res[k]}
- else S.players.push({id:uid(),...p});
+const put=(p,cid)=>{
+ const o=S.players.find(x=>cid?x.cid===cid:norm(x.name)===norm(p.name));
+ if(o){o.name=p.name;o.cards=p.cards;for(const k in S.res)if(k.split('>').includes(o.id))delete S.res[k]}
+ else S.players.push({id:uid(),...p,...(cid?{cid}:{})});
  return !!o};
 const enc=p=>'3CB1.'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([p.name,...p.cards])).map(b=>b^90))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'.';
 const dec=t=>{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)^90)));
@@ -141,47 +151,196 @@ const table=()=>{
  for(const[a,b]of pairs())for(const k of[a.id+'>'+b.id,b.id+'>'+a.id]){const r=S.res[k];if(!r)open++;else if(r==='='){pt[a.id]++;pt[b.id]++}else pt[r]+=3}
  return{open,rows:S.players.map(p=>({p,n:pt[p.id]})).sort((x,y)=>y.n-x.n)}};
 
+const mems=()=>{ // Anwesende im Raum, nur für den Host
+ const l=[{cid:R.cid,name:R.name},...[...R.g.values()].filter(g=>g.cid)],seen=new Set();
+ return l.filter(m=>!seen.has(m.cid)&&seen.add(m.cid))};
+const waiting=()=>mems().filter(m=>!S.players.some(p=>p.cid===m.cid));
+const mine=()=>R.role==='host'?S.players.find(p=>p.cid===R.cid):R.mine;
 const draw=()=>{
+ const inR=!!R,boss=!R||R.role==='host',my=inR&&mine();
+ const wait=!inR?[]:boss?waiting().map(m=>m.name||'Gast'):R.wait;
+ $('rout').hidden=inR||!NET;$('roff').hidden=inR||NET;$('rin').hidden=!inR;$('codes').hidden=inR;$('mk').hidden=inR;
+ $('ft').textContent=inR?'Dein Deck':'Deck versiegeln';$('fs').textContent=inR?(my?'Deck ersetzen':'Deck abschicken'):'Versiegeln';
+ $('hide').hidden=!boss;$('wip').hidden=!boss;
+ if(inR){$('rc').textContent=R.code;$('rs').textContent=R.st;
+  $('m1').textContent=R.err||(my?'Abgeschickt: '+my.cards.join(', ')+'. Du kannst es bis zum Aufdecken ändern.':'')}
  $('demo').hidden=!S.demo;$('rt').textContent='Runde '+S.n;$('seal').hidden=S.open;$('open').hidden=!S.open;
- $('pl').innerHTML=S.players.map(p=>`<li><b>${esc(p.name)}</b><span class="mute">versiegelt</span><button data-del="${p.id}" aria-label="${esc(p.name)} entfernen">Entfernen</button></li>`).join('')||'<li class="mute">Noch kein Deck. Ihr braucht mindestens zwei.</li>';
- $('rev').disabled=S.players.length<2;
+ $('pl').innerHTML=S.players.map(p=>`<li><b>${esc(p.name)}</b><span class="mute">${inR?'bereit':'versiegelt'}</span>${boss?`<button data-del="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">Entfernen</button>`:''}</li>`).join('')+wait.map(n=>`<li><b>${esc(n)}</b><span class="mute">baut noch</span></li>`).join('')||'<li class="mute">Noch kein Deck. Ihr braucht mindestens zwei.</li>';
+ $('rev').disabled=S.players.length<2||!boss&&wait.length>0;
  if(S.open){
   $('decks').innerHTML=S.players.map(p=>`<div><h3>${esc(p.name)}</h3><div class="hand">${p.cards.map(c=>`<a lang="en" target="_blank" rel="noopener" href="https://scryfall.com/search?q=${encodeURIComponent('!"'+c.replace(/"/g,'')+'"')}">${esc(c)}</a>`).join('')}</div></div>`).join('');
-  $('games').innerHTML=pairs().map(([a,b])=>`<div class="pair"><h3>${esc(a.name)} gegen ${esc(b.name)}</h3>${[[a,b],[b,a]].map(([s,o])=>{const k=s.id+'>'+o.id;return `<div class="g"><span>${esc(s.name)} beginnt</span><div class="seg">${[[a.id,a.name],['=','Remis'],[b.id,b.name]].map(([v,l])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S.res[k]===v}">${esc(l)}</button>`).join('')}</div></div>`}).join('')}</div>`).join('');
+  $('games').innerHTML=pairs().map(([a,b])=>`<div class="pair"><h3>${esc(a.name)} gegen ${esc(b.name)}</h3>${[[a,b],[b,a]].map(([s,o])=>{const k=s.id+'>'+o.id;return `<div class="g"><span>${esc(s.name)} beginnt</span><div class="seg">${[[a.id,a.name],['=','Remis'],[b.id,b.name]].map(([v,l])=>`<button data-k="${esc(k)}" data-v="${esc(v)}" aria-pressed="${S.res[k]===v}">${esc(l)}</button>`).join('')}</div></div>`}).join('')}</div>`).join('');
   const t=table(),max=Math.max(1,t.rows[0]?.n||0);
   $('tab').innerHTML=t.rows.map(r=>`<li class="${r.n&&r.n===t.rows[0].n?'w':''}"><div><span>${esc(r.p.name)}</span><span>${r.n}</span></div><i style="width:${r.n/max*100}%"></i></li>`).join('');
   $('left').textContent=t.open?(t.open===1?'Noch 1 Spiel offen.':`Noch ${t.open} Spiele offen.`):'Alle Spiele eingetragen.';
+  $('next').disabled=!boss&&t.open>0;
  }
  $('bl').innerHTML=S.ban.map((c,i)=>`<li><button data-ub="${i}" aria-label="${esc(c)} wieder erlauben">${esc(c)} ×</button></li>`).join('')||'<li class="mute">Noch nichts gebannt.</li>';
  $('hw').hidden=!S.hist.length;
  $('hist').innerHTML=S.hist.map(h=>`<li value="${h.n}">${h.rows.map(r=>`<b>${esc(r.name)}</b> ${r.n} (${esc(r.cards.join(', '))})`).join('; ')}</li>`).join('');
  save()};
 
-const ban=c=>{c=c.trim();if(c&&!banned(c))S.ban.push(c)};
-$('f').onsubmit=e=>{e.preventDefault();const p=form(),m=check(p);if(m){$('m1').textContent=m;return}
- const r=put(p);clear();$('out').hidden=true;$('m1').textContent=p.name+(r?': Deck ersetzt.':': Deck versiegelt. Gib das Gerät weiter.');draw();$('nm').focus()};
+const ban=c=>{c=c.trim().slice(0,60);if(c&&!banned(c)&&S.ban.length<300)S.ban.push(c)};
+const drop=i=>{S.players=S.players.filter(p=>p.id!==i);for(const k in S.res)if(k.split('>').includes(i))delete S.res[k]};
+// Wendet eine Aktion an. cid: wer handelt (im Raum), boss: darf alles. Gibt eine Fehlermeldung oder '' zurück.
+const apply=(a,cid,boss)=>{
+ const str=x=>typeof x==='string'?x:'';
+ if(a.t==='deck'){
+  if(S.open)return 'Die Runde ist schon aufgedeckt. Du bist in der nächsten dabei.';
+  const p={name:str(a.name).trim().slice(0,30),cards:(Array.isArray(a.cards)?a.cards:[]).map(c=>str(c).trim().slice(0,60))},m=check(p);
+  if(m)return m;
+  if(cid&&S.players.some(x=>x.cid!==cid&&norm(x.name)===norm(p.name)))return 'Diesen Namen gibt es im Raum schon.';
+  put(p,cid)}
+ else if(a.t==='open'){
+  if(S.players.length<2)return 'Es braucht mindestens zwei Decks.';
+  if(cid&&!boss&&waiting().length)return 'Es sind noch nicht alle bereit.';
+  const b=S.players.find(p=>p.cards.some(banned));if(b)return b.name+' hat eine inzwischen gebannte Karte im Deck.';
+  S.open=true}
+ else if(a.t==='res'){
+  const[x,y]=str(a.k).split('>'),ok=i=>S.players.some(p=>p.id===i);
+  if(!S.open||x===y||!ok(x)||!ok(y))return '';
+  if(a.v===null)delete S.res[a.k];else if([x,y,'='].includes(a.v))S.res[a.k]=a.v}
+ else if(a.t==='ban')ban(str(a.c));
+ else if(a.t==='unban')S.ban=S.ban.filter(b=>norm(b)!==norm(str(a.c)));
+ else if(a.t==='pre')PRE.forEach(ban);
+ else if(a.t==='next'){
+  if(!S.open||!boss&&table().open)return '';
+  S.hist.push({n:S.n,rows:table().rows.map(r=>({name:r.p.name,cards:r.p.cards,n:r.n}))});S.n++;S.players=[];S.res={};S.open=false;S.demo=false}
+ else if(boss&&a.t==='hide')S.open=false;
+ else if(boss&&a.t==='del')drop(a.i);
+ else if(boss&&a.t==='wipe')S=fresh();
+ return ''};
+const act=a=>{
+ if(R)R.err='';
+ if(R?.role==='guest'){if(R.c?.open)R.c.send(a);else R.err='Gerade keine Verbindung. Bitte gleich nochmals versuchen.';draw();return ''}
+ const m=apply(a,R?.cid,true);if(R){R.err=m;cast()}draw();return m};
+$('f').onsubmit=e=>{e.preventDefault();const p=form();
+ if(R){R.name=p.name;ls.set('3cb-name',p.name);const m=check(p);if(m){R.err=m;draw();return}act({t:'deck',...p});return}
+ const r=S.players.some(x=>norm(x.name)===norm(p.name)),m=act({t:'deck',...p});if(m){$('m1').textContent=m;return}
+ clear();$('out').hidden=true;$('m1').textContent=p.name+(r?': Deck ersetzt.':': Deck versiegelt. Gib das Gerät weiter.');$('nm').focus()};
 $('mk').onclick=async()=>{const p=form(),m=check(p);if(m){$('m1').textContent=m;return}
  $('out').value=enc(p);$('out').hidden=false;
  try{await navigator.clipboard.writeText($('out').value);$('m1').textContent='Code kopiert.'}catch(e){$('out').select();$('m1').textContent='Bitte den Code von Hand kopieren.'}};
 $('add').onclick=()=>{const l=[...$('inp').value.matchAll(/3CB1\.([\w-]+)/g)],bad=[];let n=0;
  for(const[,t]of l){try{const p=dec(t),m=check(p);if(m)bad.push((p.name||'Ohne Name')+': '+(m.endsWith('gebannt.')?'enthält eine gebannte Karte.':m));else{put(p);n++}}catch(e){bad.push('Ein Code ist unvollständig.')}}
  $('m2').textContent=l.length?`${n} ${n===1?'Deck':'Decks'} übernommen. ${bad.join(' ')}`:'Kein gültiger Code gefunden.';if(!bad.length&&n)$('inp').value='';draw()};
-$('pl').onclick=e=>{const i=e.target.dataset.del;if(!i)return;S.players=S.players.filter(p=>p.id!==i);for(const k in S.res)if(k.split('>').includes(i))delete S.res[k];draw()};
-$('rev').onclick=()=>{const b=S.players.find(p=>p.cards.some(banned));if(b){$('m1').textContent=b.name+' hat eine inzwischen gebannte Karte im Deck.';return}S.open=true;$('m1').textContent='';draw()};
-$('hide').onclick=()=>{S.open=false;draw()};
-$('games').onclick=e=>{const{k,v}=e.target.dataset;if(!k)return;if(S.res[k]===v)delete S.res[k];else S.res[k]=v;draw();document.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus()};
-$('next').onclick=()=>{S.hist.push({n:S.n,rows:table().rows.map(r=>({name:r.p.name,cards:r.p.cards,n:r.n}))});S.n++;S.players=[];S.res={};S.open=false;S.demo=false;draw();$('runde').scrollIntoView()};
+$('pl').onclick=e=>{const i=e.target.dataset.del;if(i)act({t:'del',i})};
+$('rev').onclick=()=>{$('m4').textContent=act({t:'open'})};
+$('hide').onclick=()=>act({t:'hide'});
+$('games').onclick=e=>{const{k,v}=e.target.dataset;if(!k)return;act({t:'res',k,v:S.res[k]===v?null:v});document.querySelector(`[data-k="${CSS.escape(k)}"][data-v="${CSS.escape(v)}"]`)?.focus()};
+$('next').onclick=()=>{act({t:'next'});['c1','c2','c3'].forEach(i=>$(i).value='');$('runde').scrollIntoView()};
 $('own').onclick=()=>{S=fresh();draw()};
-$('bf').onsubmit=e=>{e.preventDefault();ban($('bi').value);$('bi').value='';draw()};
-$('bl').onclick=e=>{const i=e.target.dataset.ub;if(i){S.ban.splice(+i,1);draw()}};
-$('pre').onclick=()=>{PRE.forEach(ban);draw()};
+$('bf').onsubmit=e=>{e.preventDefault();act({t:'ban',c:$('bi').value});$('bi').value=''};
+$('bl').onclick=e=>{const i=e.target.dataset.ub;if(i)act({t:'unban',c:S.ban[+i]})};
+$('pre').onclick=()=>act({t:'pre'});
 let arm=0;
 $('wip').onclick=()=>{if(!arm){$('wip').textContent='Wirklich alles löschen?';arm=setTimeout(()=>{arm=0;$('wip').textContent='Alles zurücksetzen'},4000);return}
- clearTimeout(arm);arm=0;$('wip').textContent='Alles zurücksetzen';S=fresh();draw();$('m3').textContent='Zurückgesetzt.'};
+ clearTimeout(arm);arm=0;$('wip').textContent='Alles zurücksetzen';act({t:'wipe'});$('m3').textContent='Zurückgesetzt.'};
+
+// ---------- Online-Raum (PeerJS) ----------
+// Räume brauchen freie Netzwerkverbindungen, die es nur auf der eigenen Webseite gibt.
+const NET=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+const PRX='lalordi97-3cb-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const ss={get:()=>{try{return sessionStorage.getItem('3cb-raum')}catch(e){return null}},set:v=>{try{v?sessionStorage.setItem('3cb-raum',v):sessionStorage.removeItem('3cb-raum')}catch(e){}}};
+const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>ABC[b%ABC.length]).join('');
+const myId=()=>{let i=ls.get('3cb-id');if(!i){i=rnd(20);ls.set('3cb-id',i)}return i};
+const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+const say=s=>{if(R&&R.st!==s){R.st=s;$('rs').textContent=s}};
+// Vor dem Aufdecken gehen keine Karten anderer Spieler über die Leitung.
+const cast=()=>{
+ if(R?.role!=='host')return;
+ const V={n:S.n,open:S.open,res:S.res,ban:S.ban,hist:S.hist,players:S.players.map(p=>({id:p.id,name:p.name,cards:S.open?p.cards:[]}))},w=waiting().map(m=>m.name||'Gast');
+ for(const g of R.g.values())if(g.cid&&g.c.open){const o=S.players.find(p=>p.cid===g.cid);g.c.send({t:'s',V,w,mine:o?{name:o.name,cards:o.cards}:null})}
+ const n=mems().length;say(n===1?'Du bist noch allein hier. Schick den Link in den Chat.':n+' Personen im Raum. Lass diese Seite offen, du führst den Raum.')};
+const tidy=V=>{ // Daten vom Host in feste Formen bringen
+ const s=(x,n=60)=>String(x??'').slice(0,n),a=x=>Array.isArray(x)?x:[],cs=x=>a(x).slice(0,3).map(c=>s(c));
+ const pl=a(V?.players).map(p=>({id:s(p?.id),name:s(p?.name,30),cards:cs(p?.cards)})),ids=pl.map(p=>p.id),res={};
+ for(const k in V?.res||{}){const x=k.split('>');if(x.length===2&&x.every(i=>ids.includes(i))&&[...x,'='].includes(V.res[k]))res[k]=V.res[k]}
+ return{...fresh(),n:Number(V?.n)||1,open:!!V?.open,players:pl,res,ban:a(V?.ban).map(c=>s(c)),hist:a(V?.hist).map(h=>({n:Number(h?.n)||0,rows:a(h?.rows).map(r=>({name:s(r?.name,30),cards:cs(r?.cards),n:Number(r?.n)||0}))}))}};
+const enter=(role,code)=>{
+ R={role,code,cid:myId(),name:ls.get('3cb-name')||'',g:new Map(),st:'Verbinde …',err:'',wait:[],mine:null,tm:[]};
+ clear();$('nm').value=R.name;$('m0').textContent='';$('m4').textContent='';ss.set(code);location.hash='raum-'+code;
+ const me=R;R.every=(f,ms)=>R.tm.push(setInterval(()=>{if(R===me)f()},ms));return R};
+const leave=msg=>{
+ const r=R;if(!r)return;R=null;r.tm.forEach(clearInterval);r.p?.destroy();if(r.role==='host')ls.del('3cb-host');
+ ss.set('');history.replaceState(null,'',location.pathname+location.search);
+ const o=ls.get(KEY);S=o&&Array.isArray(o.players)?{...fresh(),...o}:sample();clear();$('m1').textContent='';$('m0').textContent=msg||'';draw()};
+const noLib=()=>leave('Die Online-Funktion konnte nicht geladen werden. Bitte die Seite neu laden.');
+const wire=(r,again)=>{ // gemeinsame Fehlerbehandlung
+ r.p.on('disconnected',()=>setTimeout(()=>{if(R===r&&!r.p.destroyed&&r.p.disconnected)r.p.reconnect()},2000));
+ r.p.on('error',e=>{if(R===r)again(e.type)})};
+
+const host=async(code,old)=>{
+ const r=enter('host',code);S=old||{...fresh(),ban:S?.demo?[]:S?.ban||[]};draw();
+ try{await lib()}catch(e){return noLib()}
+ let tries=0;
+ const open=()=>{
+  if(R!==r)return;
+  r.p?.destroy();r.p=new Peer(PRX+code,window.PEER_OPTS);
+  r.p.on('open',()=>{tries=0;cast();draw()});
+  r.p.on('connection',c=>{
+   const g={c,cid:'',name:'',at:Date.now()};r.g.set(c,g);
+   const off=()=>{if(r.g.delete(c)&&R===r){cast();draw()}};
+   c.on('data',a=>{
+    if(R!==r||!a||typeof a!=='object')return;g.at=Date.now();
+    if(a.t==='hi'){
+     const id=String(a.id||'').slice(0,40),nm=String(a.name||'').trim().slice(0,30);if(!id)return;
+     if(g.cid===id&&g.name===nm){c.send({t:'p'});return}
+     g.cid=id;g.name=nm;cast();draw();return}
+    if(!g.cid)return;
+    if(a.t==='deck'&&typeof a.name==='string')g.name=a.name.trim().slice(0,30);
+    const m=apply(a,g.cid,false);if(m)c.send({t:'err',m});cast();draw()});
+   c.on('close',off);c.on('error',off)});
+  wire(r,type=>{
+   // Nach einem Neuladen gibt der Vermittler die alte Kennung erst nach kurzer Zeit frei.
+   if(type==='unavailable-id'&&tries++<20){say('Raum wird wieder geöffnet …');setTimeout(open,3000)}
+   else if(type==='unavailable-id')leave('Der Raum ist noch in einem anderen Fenster offen.');
+   else if(['network','server-error','socket-error','socket-closed'].includes(type)){say('Keine Verbindung zum Vermittler, neuer Versuch …');if(r.p.destroyed)setTimeout(open,4000)}})};
+ open();
+ r.every(()=>{for(const[c,g]of r.g)if(Date.now()-g.at>25000){r.g.delete(c);c.close();cast();draw()}},5000)};
+
+const join=async code=>{
+ const r=enter('guest',code);S=fresh();draw();
+ try{await lib()}catch(e){return noLib()}
+ let last=Date.now(),busy=0;
+ const hi=()=>r.c?.open&&r.c.send({t:'hi',id:r.cid,name:$('nm').value.trim()||r.name});
+ const dial=()=>{
+  if(R!==r||!r.p.open)return;
+  r.c?.close();busy=Date.now();const c=r.c=r.p.connect(PRX+code,{reliable:true});
+  c.on('open',()=>{last=Date.now();hi()});
+  c.on('data',d=>{
+   if(R!==r||r.c!==c||!d)return;last=Date.now();
+   if(d.t==='s'){
+    const was=S.n;S=tidy(d.V);r.wait=(Array.isArray(d.w)?d.w:[]).map(x=>String(x).slice(0,30));
+    r.mine=d.mine&&Array.isArray(d.mine.cards)?{name:String(d.mine.name),cards:d.mine.cards.map(String)}:null;
+    if(was!==S.n)['c1','c2','c3'].forEach(i=>$(i).value='');
+    r.st='Verbunden.';draw()}
+   if(d.t==='err'){r.err=String(d.m).slice(0,200);draw()}})};
+ const open=()=>{if(R!==r)return;r.p?.destroy();r.p=new Peer(window.PEER_OPTS);r.p.on('open',dial);
+  wire(r,type=>{
+   if(type==='peer-unavailable')say('Der Raum ist gerade nicht offen. Ich versuche es weiter …');
+   else if(type==='browser-incompatible')leave('Dieser Browser unterstützt keine Online-Räume.');
+   else{say('Keine Verbindung, neuer Versuch …');if(r.p.destroyed)setTimeout(open,4000)}})};
+ open();
+ r.every(()=>{hi();if(Date.now()-last>15000&&Date.now()-busy>9000){say('Verbindung unterbrochen, neuer Versuch …');dial()}},4000);
+ $('nm').onchange=hi};
+
+const okCode=c=>/^[A-Z2-9]{5}$/.test(c);
+const goRoom=code=>{const h=ls.get('3cb-host');h?.code===code&&Array.isArray(h.S?.players)?host(code,{...fresh(),...h.S}):join(code)};
+$('mkr').onclick=()=>host(rnd(5));
+$('rj').onsubmit=e=>{e.preventDefault();const c=$('rk').value.trim().toUpperCase();if(okCode(c)){$('rk').value='';goRoom(c)}else $('m0').textContent='Der Raumcode hat fünf Zeichen.'};
+$('lnk').onclick=async()=>{const u=location.origin+location.pathname+'#raum-'+R.code;$('url').value=u;try{await navigator.clipboard.writeText(u);$('m0').textContent='Link kopiert.';$('url').hidden=true}catch(e){$('url').hidden=false;$('url').select();$('m0').textContent='Bitte den Link von Hand kopieren.'}};
+let sure=0;
+$('bye').onclick=()=>{if(R.role==='host'&&!sure){$('bye').textContent='Raum für alle schliessen?';sure=setTimeout(()=>{sure=0;$('bye').textContent='Raum verlassen'},4000);return}
+ clearTimeout(sure);sure=0;$('bye').textContent='Raum verlassen';leave('Du hast den Raum verlassen.')};
+document.querySelectorAll('#top a').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.hash.slice(1)).scrollIntoView()});
+const fromHash=()=>{const m=/^#raum-([a-z0-9]{5})$/i.exec(location.hash);return m?m[1].toUpperCase():''};
+addEventListener('hashchange',()=>{const c=fromHash();if(NET&&c&&c!==R?.code){if(R){const r=R;R=null;r.tm.forEach(clearInterval);r.p?.destroy()}goRoom(c)}});
 
 const F=['nm','c1','c2','c3','inp','bi'];
 const start=d=>{let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- S=o&&Array.isArray(o.players)?{...fresh(),...o}:sample();if(d&&d.f)F.forEach((i,n)=>$(i).value=d.f[n]||'');draw()};
+ S=o&&Array.isArray(o.players)?{...fresh(),...o}:sample();if(d&&d.f)F.forEach((i,n)=>$(i).value=d.f[n]||'');draw();
+ const c=NET&&(fromHash()||ss.get());if(c&&okCode(c))goRoom(c)};
 const h=window.claude?.hot;
 h?.snapshot?.(()=>({S,f:F.map(i=>$(i).value)}));
 if(h?.ready)h.ready(start);else start(h?.data??{});
