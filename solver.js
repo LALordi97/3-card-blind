@@ -59,8 +59,8 @@ function parseTarget(s){
  const w=o=>({...o,...(opt?{opt}:{})});
  if(s==='any target')return w({z:'any'});
  if(s==='~')return{z:'self'};
- if(/^(target opponent|target opponent or planeswalker)$/.test(s))return w({z:'pl',who:'opp'});
- if(/^(target player|target player or planeswalker)$/.test(s))return w({z:'pl'});
+ if(/^(target opponent|target opponent or planeswalker)$/.test(s))return w({z:'pl',who:'opp',...(/walker/.test(s)?{pw:1}:{})});
+ if(/^(target player|target player or planeswalker)$/.test(s))return w({z:'pl',...(/pl.*wal/.test(s)?{pw:1}:{})});
  if(/^(each opponent|that player|each player|you)$/.test(s))return{z:s==='each player'?'both':s==='you'?'me':'op'};
  let m=s.match(/^target (.+)$/);if(!m)return null;
  s=m[1];
@@ -70,7 +70,7 @@ function parseTarget(s){
  const f=parseFilter(s);if(!f)return null;if(oth)f.oth=1;return w({z:'pm',f})}
 
 // ---- Wirkungen ----
-const NOOP=/^(draw (a|two|three|four|five|\d+) cards?|you draw (a|two|three|four|\d+) cards?|target player draws (a|two|three|\d+) cards?|scry \d+|surveil \d+|(they|it) can't be regenerated|~ can't be regenerated|you may search your library .*|search your library .*|then shuffle|shuffle|(its|that .*) controller may search .*library .*|look at the top .* of your library.*|put (them|it) back in any order|mill .*|target player mills .*|exile the top .*of your library.*|investigate_)$/;
+const NOOP=/^(draw (a|two|three|four|five|\d+) cards?|you draw (a|two|three|four|\d+) cards?|target player draws (a|two|three|\d+) cards?|scry \d+|surveil \d+|(they|it) can't be regenerated|~ can't be regenerated|you may search your library .*|search your library .*|then shuffle|shuffle|(its|that .*) controller may search .*library .*|look at the top .* of your library.*|put (them|it) back in any order|put (up to one|one|two|the rest|them|any number)( of them| cards?)? .*your library.*|mill .*|target player mills .*|exile the top .*of your library.*|investigate_)$/;
 function parseEffect(s,c){ // Ein Satz -> Liste von Wirkungen, oder null
  s=s.trim().replace(/\.$/,'').replace(/^(then|and) /,'');let m,t;
  const low=s.charAt(0).toLowerCase()+s.slice(1);s=low;
@@ -79,6 +79,7 @@ function parseEffect(s,c){ // Ein Satz -> Liste von Wirkungen, oder null
  const T=x=>(t=parseTarget(x));
  if((m=s.match(new RegExp('^(?:~|it) deals '+N+' damage to (.+?)(?: and '+N+' damage to you)?$')))&&T(m[2]))return[{o:'dmg',n:num(m[1]),t},...(m[3]?[{o:'dmg',n:num(m[3]),t:{z:'me'}}]:[])];
  if((m=s.match(new RegExp('^(?:~|it) deals '+N+' damage to each creature( without flying)?( and each player)?$'))))return[{o:'sweep',n:num(m[1]),nf:!!m[2]},...(m[3]?[{o:'dmg',n:num(m[1]),t:{z:'both'}}]:[])];
+ if(s.toLowerCase()==='if x is greater than or equal to the number of cards in your library, you win the game'||s==='you win the game')return[{o:'win'}]; // Die Bibliothek ist immer leer
  if(s==='destroy all creatures')return[{o:'wrath',f:{ty:['creature'],not:[],col:'',ncol:''}}];
  if((m=s.match(/^destroy all (.+)$/))&&(t=parseFilter(m[1])))return[{o:'wrath',f:t}];
  if((m=s.match(/^(destroy|exile) (.+)$/))&&T(m[2])&&['pm','self'].includes(t.z))return[{o:m[1]==='destroy'?'kill':'exile',t}];
@@ -99,7 +100,7 @@ function parseEffect(s,c){ // Ein Satz -> Liste von Wirkungen, oder null
  if(m=s.match(/^sacrifice ~$/))return[{o:'sacme'}];
  if(m=s.match(new RegExp('^(?:you )?create '+N+' (tapped )?(\\d+)/(\\d+) ((?:white|blue|black|red|green|colorless|and| )+) (.*?)creature tokens?(?: with (.+))?$'))){
   const k=m[7]?kws(m[7]):[];if(!k)return null;
-  const d=addDef({name:'Token',tok:1,ty:['creature',...(/artifact/i.test(m[6])?['artifact']:[]),...(/enchantment/i.test(m[6])?['enchantment']:[])],sub:m[6].toLowerCase(),col:Object.keys(COL).filter(x=>m[5].includes(x)).map(x=>COL[x]).join(''),p:+m[3],q:+m[4],kw:k,mv:0,mana:[],act:[],tr:[],cost:[]});
+  const d=addDef({name:'Token',tok:1,ty:['creature',...(/artifact/i.test(m[6])?['artifact']:[]),...(/enchantment/i.test(m[6])?['enchantment']:[])],sub:m[6].toLowerCase(),col:Object.keys(COL).filter(x=>m[5].includes(x)).map(x=>COL[x]).join(''),p:+m[3],q:+m[4],kw:k,mv:0,mana:[],act:[],tr:[],tax:[],st:[],cost:[]});
   return[{o:'token',n:num(m[1]),d,tp:!!m[2]}]}
  if(m=s.match(/^(.+?) gets? ([+-]\d+)\/([+-]\d+)(?: and gains? (.+?))? until end of turn$/)){t=m[1]==='it'?{z:'self'}:T(m[1]);const k=m[4]?kws(m[4]):[];return t&&['pm','self'].includes(t.z)&&k?[{o:'pump',p:+m[2],q:+m[3],k,t}]:null}
  if(m=s.match(/^(.+?) gains? (.+?) until end of turn$/)){t=m[1]==='it'?{z:'self'}:T(m[1]);const k=kws(m[2]);return t&&['pm','self'].includes(t.z)&&k?[{o:'pump',p:0,q:0,k,t}]:null}
@@ -136,7 +137,8 @@ function parseCard(j){
   st:['basic','legendary'].filter(t=>tl.includes(t)),mv:j.cmc||0,kw:[],mana:[],act:[],tr:[],eff:null,modes:null,tax:[],bad:[]};
  const bad=x=>c.bad.push(x);
  if(j.layout&&!['normal','saga','class','leveler','mutate','prototype','case'].includes(j.layout)&&j.card_faces)bad('Doppelseitige oder geteilte Karten kann ich nicht.');
- if(c.ty.includes('planeswalker')||c.ty.includes('battle'))bad('Planeswalker und Battles kann ich nicht.');
+ if(c.ty.includes('battle'))bad('Battles kann ich nicht.');
+ if(c.ty.includes('planeswalker')){c.loy=+j.loyalty;if(!/^\d+$/.test(j.loyalty))bad('Variable Loyalität')}
  if(/\b(aura|equipment|vehicle|saga|class)\b/.test(c.sub))bad('Auren, Ausrüstungen, Fahrzeuge und Sagas kann ich nicht.');
  const mc=j.mana_cost||'';c.cost=parseCost(mc);
  if(!c.cost){bad('Manakosten '+mc);c.cost=[]}
@@ -159,7 +161,8 @@ function parseCard(j){
   if(m=s.match(/^as ~ enters, you may pay (\d+) life\. if you don't, it enters tapped\.$/i)){c.shock=+m[1];continue}
   if(/^as ~ enters, choose an opponent\.$/i.test(s))continue;
   if(/^at the beginning of the chosen player's upkeep, ~ deals x damage to that player, where x is 3 minus the number of cards in their hand\.$/i.test(s)){c.tr.push({w:'oup',e:[{o:'rack'}]});continue}
-  if(m=s.match(/^at the beginning of each opponent's upkeep, if that player has one or fewer cards in hand, they lose (\d+) life\.$/i)){c.tr.push({w:'oup',e:[{o:'aff',n:+m[1]}]});continue}
+  if(m=s.match(/^at the beginning of each opponent's upkeep, if that player has one or fewer cards in hand, (?:they lose (\d+) life|~ deals (\d+) damage to (?:them|that player))\.$/i)){c.tr.push({w:'oup',h:1,e:[{o:'aff',n:+(m[1]||m[2])}]});continue}
+  if(m=s.match(/^([+−-]?)(\d+): (.+)$/)){set(parseText(m[3],c),e=>c.act.push({tap:0,sac:0,life:0,disc:0,cost:[{g:0,c:'',life:0}],slow:1,lo:(m[1]&&m[1]!=='+'?-1:1)*m[2],e}));continue}
   if(/^you have no maximum hand size\.$/i.test(s))continue;
   if(m=s.match(/^~ enters tapped unless you control (two or more|two or fewer|three or more) (other|basic) lands\.$/i)){c.un=[m[1].includes('fewer')?-2:NUM[m[1].split(' ')[0].toLowerCase()],m[2].toLowerCase()==='basic'];continue}
   if(m=s.match(new RegExp('^~ enters with '+N+' \\+1/\\+1 counters? on it\\.$','i'))){c.ctr=num(m[1].toLowerCase());continue}
@@ -207,11 +210,11 @@ const has=(p,k)=>D(p).kw.includes(k)||p.a>=0&&defs[p.a].kw.includes(k)||(p.K&&p.
 const colOf=p=>p.a>=0&&defs[p.a].col?defs[p.a].col:D(p).col;
 const life=(s,p,n)=>{s.L[p]=Math.min(40,s.L[p]+n)};
 const HND=(s,p)=>s.H[p].sort((x,y)=>x-y),GRV=(s,p)=>s.G[p].sort((x,y)=>x-y);
-function trig(s,w,p){for(const[i,t]of D(p).tr.entries())if(t.w===w)s.tq.push({c:p.c,d:p.d,i,id:p.i})}
+function trig(s,w,p){for(const[i,t]of D(p).tr.entries())if(t.w===w&&!(t.h&&s.H[1-p.c].length>1))s.tq.push({c:p.c,d:p.d,i,id:p.i})}
 function enter(s,d,c,o={}){
  if(s.B.length>=12)throw new Error('Zu viele Karten im Spiel');
  const f=defs[d],u=f.un,ln=u?s.B.filter(z=>z.c===c&&isT(z,'land')&&(!u[1]||D(z).st?.includes('basic'))).length:0;
- const p={i:s.nx++,d,c,t:o.t||f.et||u&&!(u[0]<0?ln<=-u[0]:ln>=u[0])?1:0,s:1,g:0,k:0,n:f.ctr||0,a:-1,P:0,T:0,K:'',x:0,b:0,u:0};
+ const p={i:s.nx++,d,c,t:o.t||f.et||u&&!(u[0]<0?ln<=-u[0]:ln>=u[0])?1:0,s:1,g:0,k:0,n:f.loy||f.ctr||0,l:0,w:0,a:-1,P:0,T:0,K:'',x:0,b:0,u:0};
  s.B.push(p);trig(s,'etb',p);return p}
 function gone(s,p,to){ // to: 'G' Friedhof, 'H' Hand, 'X' Exil
  const i=s.B.findIndex(x=>x.i===p.i);if(i<0)return;const q=s.B[i];s.B.splice(i,1);
@@ -222,7 +225,7 @@ const kill=(s,p)=>{if(!has(p,'indestructible'))gone(s,p,'G')};
 function hurt(s,srcCol,srcKw,c,to,n,srcP){ // to: {p:0|1} oder Permanent
  if(n<=0)return;
  if('p' in to)life(s,to.p,-n);
- else{if([...srcCol].some(x=>has(to,'pro'+x)))return;to.g=Math.min(20,to.g+n);if(srcKw('deathtouch'))to.k=1}
+ else{if([...srcCol].some(x=>has(to,'pro'+x)))return;if(D(to).loy)to.n=Math.max(0,to.n-n);if(isT(to,'creature')){to.g=Math.min(20,to.g+n);if(srcKw('deathtouch'))to.k=1}}
  if(srcKw('lifelink'))life(s,c,n)}
 function okF(s,f,p,c,self){ // Permanent gegen Filter
  const cr=isT(p,'creature');
@@ -254,7 +257,7 @@ const canT=(p,c,col)=>!has(p,'shroud')&&!(has(p,'hexproof')&&p.c!==c)&&![...col]
 function targets(s,t,c,col,self){
  let o=[];
  if(t.z==='any'||t.z==='pl')for(const p of[0,1])if(!(t.who==='opp'&&p===c))o.push('p'+p);
- if(t.z==='any')for(const p of s.B)if(isT(p,'creature')&&canT(p,c,col))o.push('b'+p.i);
+ if(t.z==='any'||t.pw)for(const p of s.B)if((isT(p,'planeswalker')||t.z==='any'&&isT(p,'creature'))&&canT(p,c,col))o.push('b'+p.i);
  if(t.z==='pm')for(const p of s.B)if(okF(s,t.f,p,c,self)&&canT(p,c,col))o.push('b'+p.i);
  if(t.z==='st')s.st.forEach(x=>{if(x.k==='s'&&okD(t.f,x.d))o.push('s'+x.i)});
  if(t.z==='gy')for(const d of new Set(s.G[c]))if(okD(t.f,d))o.push('g'+d);
@@ -322,6 +325,7 @@ function actions(s,c){
   if(p.c!==c)continue;const k=D(p);
   k.act.forEach((a,ai)=>{
    if(a.slow&&!slow||a.tap&&(p.t||isT(p,'creature')&&p.s&&!has(p,'haste')))return;
+   if(a.lo!==undefined&&(p.l||p.n+a.lo<0))return;
    if(s.L[c]<a.life||a.disc&&!s.H[c].length)return;
    if(!a.slow&&!when(s,c,a.e))return;
    if(a.e.length===1&&a.e[0].o==='anim'&&(p.a>=0||s.st.some(x=>x.k==='a'&&x.id===p.i&&x.a===ai)))return; // zweimal beleben bringt nichts
@@ -331,7 +335,7 @@ function actions(s,c){
    if(a.sf)pre=pre.flatMap(n=>n.B.filter(z=>z.c===c&&okF(n,a.sf,z,c,p.i)).map(z=>{const q=clone(n);gone(q,z,'G');return q}));
    for(const n1 of pre){
     const me=n1.B.find(z=>z.i===p.i);if(!me&&(a.tap||a.sac))continue;
-    if(a.tap)me.t=1;if(a.life)life(n1,c,-a.life);if(a.sac)gone(n1,me,'G');
+    if(a.lo!==undefined){me.l=1;me.n=Math.min(15,me.n+a.lo)}if(a.tap)me.t=1;if(a.life)life(n1,c,-a.life);if(a.sac)gone(n1,me,'G');
     for(const co of a.cost)for(const n2 of pays(n1,c,co))for(const x of cs)push(clone(n2),{k:'a',d:p.d,c,a:ai,x,id:p.i})}})}
  return out}
 
@@ -375,6 +379,7 @@ function run(s,q){
  case'untap':if(p=pm())p.t=0;return null;
  case'mana':return e.c.length>1?fork(c,e.c.map(o=>n=>{n.pool[c]=[...n.pool[c]+o].sort().join('')})):(s.pool[c]=[...s.pool[c]+e.c[0]].sort().join(''),null);
  case'anim':if(me)me.a=e.d;return null;
+ case'win':life(s,opp,-999);return null;
  case'rack':hurt(s,col,sk,c,{p:opp},3-s.H[opp].length);return null;
  case'aff':if(s.H[opp].length<=1)life(s,opp,-e.n);return null}
  throw new Error('Unbekannte Wirkung '+e.o)}
@@ -414,22 +419,22 @@ function damage(s,first){ // Folgestände je nach Reihenfolge der Blocker
     if(!a.u)H.push([a,null,v]);
     else{bl.forEach((b,j)=>{const need=Math.max(0,has(a,'deathtouch')?1:tg(b)-b.g),last=j===bl.length-1&&!has(a,'trample'),z=last?v:Math.min(v,need);H.push([a,b,z]);v-=z});if(has(a,'trample')&&v>0)H.push([a,null,v])}}
    for(const b of bl)if(deal(b))H.push([b,a,Math.max(0,pw(b))])});
-  for(const[x,to,v]of H){if(v<=0)continue;const k=z=>has(x,z);if(to)hurt(n,colOf(x),k,x.c,to,v);else{hurt(n,colOf(x),k,x.c,{p:1-x.c},v);trig(n,'hit',x)}}
+  for(const[x,to,v]of H){if(v<=0)continue;const k=z=>has(x,z);if(to)hurt(n,colOf(x),k,x.c,to,v);else if(x.w){const q=f(x.w);if(q)hurt(n,colOf(x),k,x.c,q,v)}else{hurt(n,colOf(x),k,x.c,{p:1-x.c},v);trig(n,'hit',x)}}
   if(first)for(const p of n.B)if((p.x||p.b)&&has(p,'first strike'))p.fs=1;
   return n})}
-const endCombat=s=>{for(const p of s.B){p.x=0;p.b=0;p.u=0;delete p.fs}};
+const endCombat=s=>{for(const p of s.B){p.x=0;p.b=0;p.u=0;p.w=0;delete p.fs}};
 function nextTurn(s){
- for(const p of s.B){p.g=0;p.k=0;p.P=0;p.T=0;p.K='';p.a=-1}
+ for(const p of s.B){p.g=0;p.k=0;p.P=0;p.T=0;p.K='';p.a=-1;p.l=0}
  endCombat(s);s.ap=1-s.ap;s.lp=0;s.ph=0;s.pr=s.ap;s.ps=0;s.pool=['',''];
  for(const p of s.B)if(p.c===s.ap){p.t=0;p.s=0;trig(s,'up',p)}else trig(s,'oup',p)}
 
 // ---- Schlüssel ----
-const pk=p=>p.d+','+p.c+p.t+p.s+','+p.g+','+p.k+p.x+p.u+(p.fs?1:0)+','+p.n+','+p.a+','+p.P+','+p.T+','+p.K;
+const pk=p=>p.d+','+p.c+p.t+p.s+','+p.g+','+p.k+p.x+p.u+p.l+(p.fs?1:0)+','+p.n+','+p.a+','+p.P+','+p.T+','+p.K;
 function key(s){
  let k=''+s.ap+s.pr+s.ps+s.ph+s.lp+','+s.L[0]+','+s.L[1];
  for(const l of[s.H[0],s.H[1],s.G[0],s.G[1]]){k+='/';for(const d of l)k+=d+' '}
  k+=s.pool[0]+'/'+s.pool[1];
- for(const p of s.B)k+='#'+p.i+':'+pk(p)+','+p.b;
+ for(const p of s.B)k+='#'+p.i+':'+pk(p)+','+p.b+','+p.w;
  if(s.st.length)k+='S'+JSON.stringify(s.st);if(s.rq.length)k+='R'+JSON.stringify(s.rq)+JSON.stringify(s.li||0);if(s.tq.length)k+='T'+JSON.stringify(s.tq);
  return k}
 function canon(s){ // Nummern vereinheitlichen, damit gleiche Stände als gleich erkannt werden
@@ -438,9 +443,9 @@ function canon(s){ // Nummern vereinheitlichen, damit gleiche Stände als gleich
  const B=s.B;
  if(B.length>1){
   for(const p of B)p.y=pk(p);
-  B.sort((a,b)=>a.y<b.y?-1:a.y>b.y?1:a.b-b.b||a.i-b.i);
+  B.sort((a,b)=>a.y<b.y?-1:a.y>b.y?1:a.b-b.b||a.w-b.w||a.i-b.i);
   const o=B.map(p=>p.i);
-  for(let i=0;i<B.length;i++){const p=B[i];p.i=i+1;p.y=0;if(p.b){const j=o.indexOf(p.b);p.b=j<0?-1:j+1}}
+  for(let i=0;i<B.length;i++){const p=B[i];p.i=i+1;p.y=0;if(p.b){const j=o.indexOf(p.b);p.b=j<0?-1:j+1}if(p.w){const j=o.indexOf(p.w);p.w=j<0?-1:j+1}}
  }else if(B.length)B[0].i=1;
  s.nx=s.B.length+1;return s}
 
@@ -448,13 +453,14 @@ function canon(s){ // Nummern vereinheitlichen, damit gleiche Stände als gleich
 function sba(s){
  for(let again=1;again;){again=0;
   for(const p of s.B.slice()){
+   if(D(p).loy&&p.n<=0){gone(s,p,'G');again=1;continue}
    if(!isT(p,'creature'))continue;const t=tg(p);
    if(t<=0){gone(s,p,'G');again=1}else if((p.g>=t||p.k)&&!has(p,'indestructible')){gone(s,p,'G');again=1}}
   const seen={};for(const p of s.B.slice().reverse())if(D(p).st?.includes('legendary')){const k=p.c+'|'+p.d;if(seen[k]){gone(s,p,'G');again=1}seen[k]=1}}}
 const over=s=>{const a=s.L[0]<=0,b=s.L[1]<=0;return a&&b?2:a?1:b?0:-1}; // Sieger, 2 = Remis
 function step(s){ // {w} Ende | {p,next}
  if(s.rq.length){const n=clone(s),q=n.rq.shift(),r=run(n,q);return r||{p:0,next:[n]}}
- if(s.L[0]<=0||s.L[1]<=0||s.B.some(p=>isT(p,'creature')?p.k||p.g>=tg(p)||D(p).st?.includes('legendary'):D(p).st?.includes('legendary'))){const n=clone(s);sba(n);const w=over(n);if(w>=0)return{w};if(n.B.length!==s.B.length||n.tq.length!==s.tq.length)return{p:0,next:[n]}}
+ if(s.L[0]<=0||s.L[1]<=0||s.B.some(p=>D(p).loy&&p.n<=0||(isT(p,'creature')?p.k||p.g>=tg(p)||D(p).st?.includes('legendary'):D(p).st?.includes('legendary')))){const n=clone(s);sba(n);const w=over(n);if(w>=0)return{w};if(n.B.length!==s.B.length||n.tq.length!==s.tq.length)return{p:0,next:[n]}}
  if(s.tq.length){
   const i=Math.max(0,s.tq.findIndex(t=>t.c===s.ap)),n=clone(s),[t]=n.tq.splice(i,1),k=defs[t.d],es=k.tr[t.i].e,cs=combos(n,es,t.c,k.col,t.id);
   if(!cs)return{p:0,next:[n]};
@@ -464,9 +470,10 @@ function step(s){ // {w} Ende | {p,next}
   if(s.ph===2){
    const el=s.B.filter(p=>canAtk(s,p)),out=[];
    if(!el.length)return{p:0,next:[go(8)]};
-   for(let m=0;m<1<<el.length;m++){
-    if(el.some((p,i)=>!(m>>i&1)&&has(p,'must')))continue;
-    const n=go(m?3:8);el.forEach((p,i)=>{if(m>>i&1){const q=n.B.find(z=>z.i===p.i);q.x=1;if(!has(q,'vigilance'))q.t=1;trig(n,'atk',q)}});out.push(n)}
+   const pws=s.B.filter(p=>p.c!==s.ap&&isT(p,'planeswalker')).map(p=>p.i); // Angriff auf Spieler (0) oder Planeswalker
+   let ch=[{}];for(const p of el)ch=ch.flatMap(m=>[...(has(p,'must')?[]:[m]),...[0,...pws].map(w=>({...m,[p.i]:w}))]);
+   for(const m of ch){
+    const n=go(Object.keys(m).length?3:8);for(const p of el)if(p.i in m){const q=n.B.find(z=>z.i===p.i);q.x=1;q.w=m[p.i];if(!has(q,'vigilance'))q.t=1;trig(n,'atk',q)}out.push(n)}
    return{p:s.ap,next:out}}
   if(s.ph===4){
    const at=s.B.filter(p=>p.x);if(!at.length){const n=go(8);endCombat(n);return{p:0,next:[n]}}
@@ -528,7 +535,7 @@ function prepare(list){ // Kartendaten -> Definitionen; liefert Index je Name
  defs=[];const out={};
  for(const j of list){
   const c=parseCard(j);
-  const fix=es=>{for(const e of es){if(e.o==='may')fix(e.e);if(e.o==='anim'&&e.d===undefined)e.d=addDef({name:'anim',ty:[],anim:1,p:e.p,q:e.q,kw:e.k,sub:e.sub,col:e.col,art:e.art,mana:[],act:[],tr:[]})}};
+  const fix=es=>{for(const e of es){if(e.o==='may')fix(e.e);if(e.o==='anim'&&e.d===undefined)e.d=addDef({name:'anim',ty:[],anim:1,p:e.p,q:e.q,kw:e.k,sub:e.sub,col:e.col,art:e.art,mana:[],act:[],tr:[],tax:[],st:[]})}};
   [c.eff||[],...(c.modes||[]),...c.act.map(a=>a.e),...c.tr.map(t=>t.e)].forEach(fix);
   c.uid=j.name;out[j.name]={i:addDef(c),bad:c.bad}}
  return out}

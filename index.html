@@ -102,7 +102,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div><h3>Zufall</h3><p>Würfel, Münzen und zufälliges Abwerfen gehen immer so aus, wie es für den Gegner des Kartenbesitzers am besten ist.</p></div>
 <div><h3>Perfektes Spiel</h3><p>Alles ist offen, also zählt das Ergebnis bei fehlerfreiem Spiel. Wer sich einig ist, trägt es ein, ohne zu spielen.</p></div>
 <div><h3>Punkte</h3><p>Sieg 3, Unentschieden 1, Niederlage 0. Kommt niemand mehr voran, ist das Spiel unentschieden.</p></div></div>
-<h3 style="margin-top:12px">So rechnet die Seite</h3><p>Der Rechner geht alle möglichen Züge beider Spieler durch und bestimmt, wer den Sieg erzwingen kann. Kann es niemand, ist es unentschieden. Er versteht Länder, die meisten einfachen Kreaturen, Entfernung, Abwurf, Konter und belebte Länder. Karten mit ungewöhnlichem Text meldet er, diese Spiele entscheidet ihr selbst.</p>
+<h3 style="margin-top:12px">So rechnet die Seite</h3><p>Der Rechner geht alle möglichen Züge beider Spieler durch und bestimmt, wer den Sieg erzwingen kann. Kann es niemand, ist es unentschieden. Er versteht Länder, die meisten einfachen Kreaturen, Entfernung, Abwurf, Konter, belebte Länder und einfache Planeswalker. Karten mit ungewöhnlichem Text meldet er, diese Spiele entscheidet ihr selbst.</p>
 <h3 style="margin-top:12px">Ein Deck in drei Zügen: Forest, Forest, Grizzly Bears</h3>
 <ol id="ex"><li><b>Zug 1</b>Forest legen.</li><li><b>Zug 2</b>Zweiter Forest, Grizzly Bears (2/2) wirken.</li><li><b>Ab Zug 3</b>Jeden Zug für 2 angreifen. Ohne Gegenwehr ist der Gegner in Zug 12 tot.</li></ol>
 </section></main>
@@ -245,9 +245,9 @@ $('wip').onclick=()=>{if(!arm){$('wip').textContent='Wirklich alles löschen?';a
 // ---------- Spiele ausrechnen (solver.js) ----------
 // Räume und der Rechner brauchen freie Netzwerkverbindungen, die es nur auf der eigenen Webseite gibt.
 const NET=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-const CK='3cb-cards-v1',cards=ls.get(CK)||{};
+const CK='3cb-cards-v2',cards=ls.get(CK)||{};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const slim=c=>({name:c.name,layout:c.layout,type_line:c.type_line,oracle_text:c.oracle_text,mana_cost:c.mana_cost,cmc:c.cmc,colors:c.colors,power:c.power,toughness:c.toughness,...(c.card_faces?{card_faces:1}:{})});
+const slim=c=>({name:c.name,layout:c.layout,type_line:c.type_line,oracle_text:c.oracle_text,mana_cost:c.mana_cost,cmc:c.cmc,colors:c.colors,power:c.power,toughness:c.toughness,loyalty:c.loyalty,...(c.card_faces?{card_faces:1}:{})});
 const load=async names=>{ // Kartendaten holen; unbekannte Namen zusätzlich als fremdsprachigen Namen suchen
  const miss=[...new Set(names.map(norm))].filter(n=>!cards[n]);
  for(let i=0;i<miss.length;i+=70){
@@ -288,7 +288,7 @@ $('calc').onclick=async()=>{
  for(let i=0;i<Math.min(all,4,Math.max(1,(navigator.hardwareConcurrency||2)-1));i++){
   const w=new Worker('solver.js');me.ws.push(w);
   const got=r=>{if(job!==me||!w.g)return;const g=w.g;w.g=null;done++;
-   if(r.w===undefined)note(`${g.x.name} beginnt gegen ${g.y.name}: zu viele Möglichkeiten zum Durchrechnen.`);
+   if(r.w===undefined)note(`${g.x.name} beginnt gegen ${g.y.name}: ${/^Zu viele/.test(r.err)?'zu viele Möglichkeiten zum Durchrechnen':'Fehler im Rechner'}.`);
    else{ok++;if(!S.res[g.k])act({t:'res',k:g.k,v:r.w===2?'=':r.w===0?g.x.id:g.y.id})}
    tell();next(w)};
   w.onmessage=e=>{if(!e.data.done)got(e.data)};w.onerror=e=>{e.preventDefault();got({})};
