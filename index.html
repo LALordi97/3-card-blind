@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>3-Card Blind</title>
+<meta name="claude:search" content="Rundenverwaltung und Regeln für 3-Card Blind (3CB), ein Magic-Format mit Decks aus drei Karten. Man versiegelt Decks geheim, deckt sie gemeinsam auf, trägt Ergebnisse jeder gegen jeden ein, sieht die Rangliste und führt eine Bannliste. Weinrote Seite mit gefächerten Karten.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0b13);--ink:light-dark(#2b0d18,#fbe9ee);--soft:light-dark(#fbe3e9,#36131f);--line:light-dark(#d9a3b3,#74384b);--wine:#86183d;--deep:#5c0d28;--hot:#ffd83d;--link:light-dark(#86183d,#ff9db6);--mute:light-dark(#6f4552,#d3a9b6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1180px)/2),5vw)}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0 0 .35em;text-wrap:balance}
+h1{font-size:clamp(42px,7vw,60px)}h2{font-size:clamp(32px,4.5vw,42px)}h3{font-size:20px;margin:0 0 .4em}p{margin:0 0 1em;max-width:66ch}a{color:var(--link)}
+button,input,textarea{font:inherit;font-size:17px;color:inherit;border-radius:8px;min-height:44px}
+input,textarea{width:100%;background:var(--bg);border:1.5px solid var(--line);padding:8px 12px}
+button{cursor:pointer;border:1.5px solid var(--line);background:transparent;padding:8px 16px;font-weight:700}
+button.go{background:var(--hot);border-color:var(--hot);color:#2b0d18}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px;box-shadow:0 0 0 2px #2b0d18}
+label{display:block;font-weight:500}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mute{color:var(--mute)}.msg{min-height:1.5em;font-weight:700;margin:10px 0 0}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{background:var(--wine);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;overflow:hidden}
+#top p{font-size:19px}#top svg{width:100%;max-height:360px}#top a{color:#fff}#top a.go{background:var(--hot);color:#2b0d18;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none}
+@media(max-width:640px){#top{grid-template-columns:minmax(0,1fr)}#top svg{max-height:220px}}
+</style>
+<header class="band" id="top">
+<div><h1>3-Card Blind</h1><p>Drei Karten sind dein ganzes Deck. Alle bauen geheim, decken gleichzeitig auf und spielen jeder gegen jeden.</p><div class="row"><a class="go" href="#runde">Zur Runde</a><a href="#regeln">Regeln lesen</a></div></div>
+<svg viewBox="0 0 460 320" role="img" aria-label="Zwei verdeckte Karten und eine aufgedeckte Karte im Fächer">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f6b"/><stop offset="1" stop-color="#ffd83d"/></linearGradient><clipPath id="art"><rect x="14" y="40" width="132" height="92" rx="4"/></clipPath>
+<g id="back"><rect x="6" y="8" width="160" height="224" rx="13" fill="#3f071b"/><rect width="160" height="224" rx="13" fill="#2b0d18"/><rect x="9" y="9" width="142" height="206" rx="8" fill="#b32a57"/><path d="M80 34 132 112 80 190 28 112Z" fill="#5c0d28"/><path d="M80 34 132 112 80 190Z" fill="#470820"/><text x="80" y="134" text-anchor="middle" font-family="Grenze Gotisch,Georgia,serif" font-size="66" fill="#ffd83d">?</text></g></defs>
+<use href="#back" transform="translate(40 62) rotate(-13)"/><use href="#back" transform="translate(262 26) rotate(13)"/>
+<g transform="translate(150 40)"><rect x="6" y="9" width="160" height="224" rx="13" fill="#3f071b"/><rect width="160" height="224" rx="13" fill="#2b0d18"/><rect x="8" y="8" width="144" height="208" rx="8" fill="#fbe3e9"/><rect x="14" y="16" width="86" height="12" rx="3" fill="#86183d"/><circle cx="137" cy="22" r="8" fill="#ffd83d"/>
+<g clip-path="url(#art)"><rect x="14" y="40" width="132" height="92" fill="url(#sky)"/><circle cx="112" cy="68" r="15" fill="#fff3b8"/><path d="M14 108Q44 70 74 98T146 84V132H14Z" fill="#c4456a"/><path d="M14 122Q60 92 96 116T146 108V132H14Z" fill="#86183d"/><path d="M52 118V78l-5-10h7v5h5v-5h7v5h5v-5h7l-5 10v40Z" fill="#2b0d18"/><path d="M62 118v-14q4-7 8 0v14Z" fill="#ffd83d"/></g>
+<rect x="14" y="142" width="104" height="10" rx="3" fill="#86183d"/><path d="M16 166H142M16 180H142M16 194H100" stroke="#c98a9c" stroke-width="5" stroke-linecap="round"/></g></svg>
+</header>
+
+<style>
+#seal{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+#f{display:grid;gap:12px}#f .c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#f .c3 label{background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+#pl{list-style:none;margin:0 0 16px;padding:0}#pl li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}#pl b{flex:1;overflow-wrap:anywhere}
+#demo{background:var(--hot);color:#2b0d18;border-radius:10px;padding:12px 16px;margin-bottom:24px;justify-content:space-between}#demo p{margin:0}#demo button{border-color:#2b0d18}
+details{margin-top:18px}summary{cursor:pointer;font-weight:700;padding:10px 0}
+@media(max-width:760px){#seal{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){#f .c3{grid-template-columns:minmax(0,1fr)}#f .c3 label{min-height:0;gap:6px}}
+</style>
+<main>
+<section class="band" id="runde">
+<div class="row" id="demo" hidden><p>Das ist eine Beispielrunde mit erfundenen Spielern.</p><button id="own">Eigene Runde starten</button></div>
+<h2 id="rt">Runde 1</h2>
+<div id="seal">
+<div><h3>Deck versiegeln</h3><form id="f" autocomplete="off">
+<label>Name<input id="nm" maxlength="30"></label>
+<div class="c3"><label>Karte 1<input id="c1" maxlength="60"></label><label>Karte 2<input id="c2" maxlength="60"></label><label>Karte 3<input id="c3" maxlength="60"></label></div>
+<p class="mute" style="margin:0">Englische Kartennamen verwenden, sonst greift die Bannliste nicht. Dieselbe Karte darf mehrfach vorkommen.</p>
+<div class="row"><button class="go" type="submit">Versiegeln</button><button type="button" id="mk">Als Code kopieren</button></div></form>
+<p class="msg" id="m1" role="status"></p>
+<textarea id="out" rows="3" readonly hidden aria-label="Dein Deck-Code"></textarea></div>
+<div><h3>Versiegelte Decks</h3><ul id="pl"></ul><button class="go" id="rev">Alle aufdecken</button>
+<details><summary>Mitspieler sitzen nicht am selben Gerät?</summary><p>Jeder tippt sein Deck bei sich ein, kopiert den Code und schickt ihn in den Chat. Einer fügt hier alle Codes ein und deckt auf. Der Code verdeckt das Deck nur vor neugierigen Blicken, er ist keine echte Verschlüsselung.</p>
+<label>Codes einfügen<textarea id="inp" rows="3"></textarea></label><p></p><button id="add">Codes übernehmen</button><p class="msg" id="m2" role="status"></p></details></div>
+</div>
+<style>
+#decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin:8px 0 36px}
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hand a{background:var(--soft);border:1.5px solid var(--line);border-top:12px solid var(--wine);border-radius:10px;min-height:126px;padding:10px 8px;color:var(--ink);font-weight:700;font-size:16px;line-height:1.2;text-decoration:none;overflow-wrap:break-word;hyphens:auto}.hand a:hover{text-decoration:underline}
+#two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.g{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;align-items:center;margin-bottom:8px}.pair{border-bottom:1px solid var(--line);padding:12px 0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.seg button{border-radius:0;padding:6px 4px;font-size:15px;overflow:hidden;text-overflow:ellipsis;margin-left:-1.5px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg [aria-pressed=true]{background:var(--wine);color:#fff}
+#tab{list-style:none;margin:0;padding:0}#tab li{margin-bottom:14px}#tab div{display:flex;justify-content:space-between;gap:12px;font-weight:700}#tab i{display:block;height:14px;border-radius:7px;background:var(--wine);min-width:4px}#tab li.w i{background:var(--hot);outline:1.5px solid #9c7a00}
+@media(max-width:760px){#two{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="open"><div id="decks"></div>
+<div id="two"><div><h3>Wer gewinnt?</h3><p class="mute">Pro Paarung zwei Spiele, jeder beginnt einmal.</p><div id="games"></div></div>
+<div><h3>Rangliste</h3><ol id="tab"></ol><p class="mute" id="left"></p><div class="row"><button class="go" id="next">Nächste Runde</button><button id="hide">Wieder verdecken</button></div></div></div></div>
+</section>
+
+<style>#bann{background:var(--soft)}#bl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}#bl button{background:var(--bg)}#bf button{flex:none}#bf{display:flex;gap:10px;max-width:520px;margin-bottom:10px}#hist li{margin-bottom:8px}</style>
+<section class="band" id="bann"><h2>Bannliste</h2><p>Bannt nach jeder Runde eine oder mehrere Karten aus dem Siegerdeck, dann sieht die nächste Runde anders aus. Tippe eine Karte an, um sie wieder zu erlauben.</p>
+<ul id="bl"></ul><form id="bf"><input id="bi" aria-label="Karte bannen" placeholder="Kartenname" maxlength="60"><button class="go">Bannen</button></form>
+<div class="row"><button id="pre">Übliche Bannliste laden</button><button id="wip">Alles zurücksetzen</button></div><p class="msg" id="m3" role="status"></p>
+<div id="hw"><h3>Frühere Runden</h3><ol id="hist"></ol></div></section>
+
+<style>#regeln .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(24px,4vw,56px)}#ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}#ex li{background:var(--wine);color:#fff;border-radius:12px;padding:16px}#ex b{display:block;font-size:22px}@media(max-width:640px){#regeln .cols,#ex{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" id="regeln"><h2>Regeln</h2><div class="cols">
+<div><h3>Deck</h3><p>Genau drei Karten, kein Sideboard. Erlaubt ist, was in Vintage legal ist, auch mehrfach. Dazu gilt eure Bannliste.</p></div>
+<div><h3>Start</h3><p>Beide haben 20 Leben und alle drei Karten auf der Hand. Die Hände liegen offen, Mulligans gibt es nicht.</p></div>
+<div><h3>Leere Bibliothek</h3><p>Niemand verliert, weil er keine Karte ziehen kann.</p></div>
+<div><h3>Zufall</h3><p>Würfel, Münzen und zufälliges Abwerfen gehen immer so aus, wie es für den Gegner des Kartenbesitzers am besten ist.</p></div>
+<div><h3>Perfektes Spiel</h3><p>Alles ist offen, also zählt das Ergebnis bei fehlerfreiem Spiel. Wer sich einig ist, trägt es ein, ohne zu spielen.</p></div>
+<div><h3>Punkte</h3><p>Sieg 3, Unentschieden 1, Niederlage 0. Kommt niemand mehr voran, ist das Spiel unentschieden.</p></div></div>
+<h3 style="margin-top:12px">Ein Deck in drei Zügen: Forest, Forest, Grizzly Bears</h3>
+<ol id="ex"><li><b>Zug 1</b>Forest legen.</li><li><b>Zug 2</b>Zweiter Forest, Grizzly Bears (2/2) wirken.</li><li><b>Ab Zug 3</b>Jeden Zug für 2 angreifen. Ohne Gegenwehr ist der Gegner in Zug 12 tot.</li></ol>
+</section></main>
+<style>footer{background:var(--deep);color:#fff}footer a{color:#fff}footer p{margin:0;max-width:none}</style>
+<footer class="band"><p>Regeln nach <a href="https://mtg.wiki/page/3-Card_Blind">MTG Wiki</a> und <a href="https://sites.google.com/view/3-card-blind/format-info/rules">3-Card Blind</a>. Inoffizielles Fanprojekt, nicht mit Wizards of the Coast verbunden. Der Spielstand bleibt in deinem Browser.</p></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='3cb-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.trim().toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ');
+const uid=()=>Math.random().toString(36).slice(2,9);
+// Bannliste gemäss MTG Wiki (Grundbanns und übliche Zusatzbanns)
+const PRE=["Thassa's Oracle","Laboratory Maniac","Goblin Game","Balance","Black Lotus","Blackmail","Burning Inquiry","Cabal Therapy","Chain of Smog","Chancellor of the Annex","Ghost Quarter","Lion's Eye Diamond","Lupine Prototype","Mayor of Avabruck","Mishra's Workshop","Mind Rake","Mind Swords","Oko, Thief of Crowns","Shrieking Affliction","Strip Mine","Swarm Shambler","The Rack","Urza's Saga","Volatile Fault","Wasteland"];
+const fresh=()=>({n:1,players:[],open:false,res:{},ban:[],hist:[],demo:false});
+// res: Schlüssel "beginnt>gegner", Wert = id des Siegers oder "="
+const sample=()=>({...fresh(),demo:true,open:true,players:[
+ {id:'t',name:'Timmy',cards:['Black Lotus','Black Lotus','Visara the Dreadful']},
+ {id:'j',name:'Johnny',cards:['Black Lotus','Treasure Hunter','Aura of Silence']},
+ {id:'s',name:'Spike',cards:['Golgari Rot Farm','Treetop Village','Putrefy']}],
+ res:{'t>j':'t','j>t':'j','t>s':'s','s>t':'s','j>s':'s','s>j':'s'}});
+let S;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const banned=c=>S.ban.some(b=>norm(b)===norm(c));
+const check=p=>{
+ if(!p.name)return 'Bitte einen Namen eingeben.';
+ if(p.cards.length!==3||p.cards.some(c=>!c))return 'Es müssen genau drei Karten sein.';
+ const b=p.cards.find(banned);if(b)return b+' ist gebannt.';
+ return ''};
+const form=()=>({name:$('nm').value.trim(),cards:['c1','c2','c3'].map(i=>$(i).value.trim())});
+const clear=()=>['nm','c1','c2','c3'].forEach(i=>$(i).value='');
+const put=p=>{
+ const o=S.players.find(x=>norm(x.name)===norm(p.name));
+ if(o){o.cards=p.cards;for(const k in S.res)if(k.split('>').includes(o.id))delete S.res[k]}
+ else S.players.push({id:uid(),...p});
+ return !!o};
+const enc=p=>'3CB1.'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([p.name,...p.cards])).map(b=>b^90))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'.';
+const dec=t=>{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)^90)));
+ if(!Array.isArray(a)||a.length!==4||a.some(x=>typeof x!=='string'))throw 0;
+ return{name:a[0].trim().slice(0,30),cards:a.slice(1).map(x=>x.trim().slice(0,60))}};
+const pairs=()=>S.players.flatMap((a,i)=>S.players.slice(i+1).map(b=>[a,b]));
+const table=()=>{
+ const pt=Object.fromEntries(S.players.map(p=>[p.id,0]));let open=0;
+ for(const[a,b]of pairs())for(const k of[a.id+'>'+b.id,b.id+'>'+a.id]){const r=S.res[k];if(!r)open++;else if(r==='='){pt[a.id]++;pt[b.id]++}else pt[r]+=3}
+ return{open,rows:S.players.map(p=>({p,n:pt[p.id]})).sort((x,y)=>y.n-x.n)}};
+
+const draw=()=>{
+ $('demo').hidden=!S.demo;$('rt').textContent='Runde '+S.n;$('seal').hidden=S.open;$('open').hidden=!S.open;
+ $('pl').innerHTML=S.players.map(p=>`<li><b>${esc(p.name)}</b><span class="mute">versiegelt</span><button data-del="${p.id}" aria-label="${esc(p.name)} entfernen">Entfernen</button></li>`).join('')||'<li class="mute">Noch kein Deck. Ihr braucht mindestens zwei.</li>';
+ $('rev').disabled=S.players.length<2;
+ if(S.open){
+  $('decks').innerHTML=S.players.map(p=>`<div><h3>${esc(p.name)}</h3><div class="hand">${p.cards.map(c=>`<a lang="en" target="_blank" rel="noopener" href="https://scryfall.com/search?q=${encodeURIComponent('!"'+c.replace(/"/g,'')+'"')}">${esc(c)}</a>`).join('')}</div></div>`).join('');
+  $('games').innerHTML=pairs().map(([a,b])=>`<div class="pair"><h3>${esc(a.name)} gegen ${esc(b.name)}</h3>${[[a,b],[b,a]].map(([s,o])=>{const k=s.id+'>'+o.id;return `<div class="g"><span>${esc(s.name)} beginnt</span><div class="seg">${[[a.id,a.name],['=','Remis'],[b.id,b.name]].map(([v,l])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S.res[k]===v}">${esc(l)}</button>`).join('')}</div></div>`}).join('')}</div>`).join('');
+  const t=table(),max=Math.max(1,t.rows[0]?.n||0);
+  $('tab').innerHTML=t.rows.map(r=>`<li class="${r.n&&r.n===t.rows[0].n?'w':''}"><div><span>${esc(r.p.name)}</span><span>${r.n}</span></div><i style="width:${r.n/max*100}%"></i></li>`).join('');
+  $('left').textContent=t.open?(t.open===1?'Noch 1 Spiel offen.':`Noch ${t.open} Spiele offen.`):'Alle Spiele eingetragen.';
+ }
+ $('bl').innerHTML=S.ban.map((c,i)=>`<li><button data-ub="${i}" aria-label="${esc(c)} wieder erlauben">${esc(c)} ×</button></li>`).join('')||'<li class="mute">Noch nichts gebannt.</li>';
+ $('hw').hidden=!S.hist.length;
+ $('hist').innerHTML=S.hist.map(h=>`<li value="${h.n}">${h.rows.map(r=>`<b>${esc(r.name)}</b> ${r.n} (${esc(r.cards.join(', '))})`).join('; ')}</li>`).join('');
+ save()};
+
+const ban=c=>{c=c.trim();if(c&&!banned(c))S.ban.push(c)};
+$('f').onsubmit=e=>{e.preventDefault();const p=form(),m=check(p);if(m){$('m1').textContent=m;return}
+ const r=put(p);clear();$('out').hidden=true;$('m1').textContent=p.name+(r?': Deck ersetzt.':': Deck versiegelt. Gib das Gerät weiter.');draw();$('nm').focus()};
+$('mk').onclick=async()=>{const p=form(),m=check(p);if(m){$('m1').textContent=m;return}
+ $('out').value=enc(p);$('out').hidden=false;
+ try{await navigator.clipboard.writeText($('out').value);$('m1').textContent='Code kopiert.'}catch(e){$('out').select();$('m1').textContent='Bitte den Code von Hand kopieren.'}};
+$('add').onclick=()=>{const l=[...$('inp').value.matchAll(/3CB1\.([\w-]+)/g)],bad=[];let n=0;
+ for(const[,t]of l){try{const p=dec(t),m=check(p);if(m)bad.push((p.name||'Ohne Name')+': '+(m.endsWith('gebannt.')?'enthält eine gebannte Karte.':m));else{put(p);n++}}catch(e){bad.push('Ein Code ist unvollständig.')}}
+ $('m2').textContent=l.length?`${n} ${n===1?'Deck':'Decks'} übernommen. ${bad.join(' ')}`:'Kein gültiger Code gefunden.';if(!bad.length&&n)$('inp').value='';draw()};
+$('pl').onclick=e=>{const i=e.target.dataset.del;if(!i)return;S.players=S.players.filter(p=>p.id!==i);for(const k in S.res)if(k.split('>').includes(i))delete S.res[k];draw()};
+$('rev').onclick=()=>{const b=S.players.find(p=>p.cards.some(banned));if(b){$('m1').textContent=b.name+' hat eine inzwischen gebannte Karte im Deck.';return}S.open=true;$('m1').textContent='';draw()};
+$('hide').onclick=()=>{S.open=false;draw()};
+$('games').onclick=e=>{const{k,v}=e.target.dataset;if(!k)return;if(S.res[k]===v)delete S.res[k];else S.res[k]=v;draw();document.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus()};
+$('next').onclick=()=>{S.hist.push({n:S.n,rows:table().rows.map(r=>({name:r.p.name,cards:r.p.cards,n:r.n}))});S.n++;S.players=[];S.res={};S.open=false;S.demo=false;draw();$('runde').scrollIntoView()};
+$('own').onclick=()=>{S=fresh();draw()};
+$('bf').onsubmit=e=>{e.preventDefault();ban($('bi').value);$('bi').value='';draw()};
+$('bl').onclick=e=>{const i=e.target.dataset.ub;if(i){S.ban.splice(+i,1);draw()}};
+$('pre').onclick=()=>{PRE.forEach(ban);draw()};
+let arm=0;
+$('wip').onclick=()=>{if(!arm){$('wip').textContent='Wirklich alles löschen?';arm=setTimeout(()=>{arm=0;$('wip').textContent='Alles zurücksetzen'},4000);return}
+ clearTimeout(arm);arm=0;$('wip').textContent='Alles zurücksetzen';S=fresh();draw();$('m3').textContent='Zurückgesetzt.'};
+
+const F=['nm','c1','c2','c3','inp','bi'];
+const start=d=>{let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ S=o&&Array.isArray(o.players)?{...fresh(),...o}:sample();if(d&&d.f)F.forEach((i,n)=>$(i).value=d.f[n]||'');draw()};
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({S,f:F.map(i=>$(i).value)}));
+if(h?.ready)h.ready(start);else start(h?.data??{});
+}
+</script>
+</body>
+</html>
