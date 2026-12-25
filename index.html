@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>3-Card Blind</title>
-<meta name="claude:search" content="Rundenverwaltung und Regeln für 3-Card Blind (3CB), ein Magic-Format mit Decks aus drei Karten. Man eröffnet einen Online-Raum oder spielt an einem Gerät, versiegelt Decks geheim, deckt sie gemeinsam auf, trägt Ergebnisse jeder gegen jeden ein, sieht die Rangliste und führt eine Bannliste. Weinrote Seite mit gefächerten Karten.">
+<meta name="claude:search" content="Rundenverwaltung und Regeln für 3-Card Blind (3CB), ein Magic-Format mit Decks aus drei Karten. Man eröffnet einen Online-Raum oder spielt an einem Gerät, versiegelt Decks geheim, deckt sie gemeinsam auf, trägt Ergebnisse jeder gegen jeden ein, lässt die Spiele automatisch durchrechnen, sieht die Rangliste und führt eine Bannliste. Weinrote Seite mit gefächerten Karten.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap">
 <style>
@@ -76,14 +76,15 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 #decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin:8px 0 36px}
 .hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hand a{background:var(--soft);border:1.5px solid var(--line);border-top:12px solid var(--wine);border-radius:10px;min-height:126px;padding:10px 8px;color:var(--ink);font-weight:700;font-size:16px;line-height:1.2;text-decoration:none;overflow-wrap:break-word;hyphens:auto}.hand a:hover{text-decoration:underline}
-#two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+#why{margin:6px 0 12px;padding-left:20px}#why:empty{display:none}#two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
 .g{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;align-items:center;margin-bottom:8px}.pair{border-bottom:1px solid var(--line);padding:12px 0}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.seg button{border-radius:0;padding:6px 4px;font-size:15px;overflow:hidden;text-overflow:ellipsis;margin-left:-1.5px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg [aria-pressed=true]{background:var(--wine);color:#fff}
 #tab{list-style:none;margin:0;padding:0}#tab li{margin-bottom:14px}#tab div{display:flex;justify-content:space-between;gap:12px;font-weight:700}#tab i{display:block;height:14px;border-radius:7px;background:var(--wine);min-width:4px}#tab li.w i{background:var(--hot);outline:1.5px solid #9c7a00}
 @media(max-width:760px){#two{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.g{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="open"><div id="decks"></div>
-<div id="two"><div><h3>Wer gewinnt?</h3><p class="mute">Pro Paarung zwei Spiele, jeder beginnt einmal.</p><div id="games"></div></div>
+<div id="two"><div><h3>Wer gewinnt?</h3><p class="mute">Pro Paarung zwei Spiele, jeder beginnt einmal. Lass sie ausrechnen oder tippt den Sieger selbst an.</p>
+<div class="row"><button class="go" id="calc">Spiele ausrechnen</button><button id="stop" hidden>Abbrechen</button></div><p class="msg" id="m5" role="status"></p><ul id="why" class="mute"></ul><div id="games"></div></div>
 <div><h3>Rangliste</h3><ol id="tab"></ol><p class="mute" id="left"></p><div class="row"><button class="go" id="next">Nächste Runde</button><button id="hide">Wieder verdecken</button></div></div></div></div>
 </section>
 
@@ -101,12 +102,14 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div><h3>Zufall</h3><p>Würfel, Münzen und zufälliges Abwerfen gehen immer so aus, wie es für den Gegner des Kartenbesitzers am besten ist.</p></div>
 <div><h3>Perfektes Spiel</h3><p>Alles ist offen, also zählt das Ergebnis bei fehlerfreiem Spiel. Wer sich einig ist, trägt es ein, ohne zu spielen.</p></div>
 <div><h3>Punkte</h3><p>Sieg 3, Unentschieden 1, Niederlage 0. Kommt niemand mehr voran, ist das Spiel unentschieden.</p></div></div>
+<h3 style="margin-top:12px">So rechnet die Seite</h3><p>Der Rechner geht alle möglichen Züge beider Spieler durch und bestimmt, wer den Sieg erzwingen kann. Kann es niemand, ist es unentschieden. Er versteht Länder, die meisten einfachen Kreaturen, Entfernung, Abwurf, Konter und belebte Länder. Karten mit ungewöhnlichem Text meldet er, diese Spiele entscheidet ihr selbst.</p>
 <h3 style="margin-top:12px">Ein Deck in drei Zügen: Forest, Forest, Grizzly Bears</h3>
 <ol id="ex"><li><b>Zug 1</b>Forest legen.</li><li><b>Zug 2</b>Zweiter Forest, Grizzly Bears (2/2) wirken.</li><li><b>Ab Zug 3</b>Jeden Zug für 2 angreifen. Ohne Gegenwehr ist der Gegner in Zug 12 tot.</li></ol>
 </section></main>
 <style>footer{background:var(--deep);color:#fff}footer a{color:#fff}footer p{margin:0;max-width:none}</style>
-<footer class="band"><p>Regeln nach <a href="https://mtg.wiki/page/3-Card_Blind">MTG Wiki</a> und <a href="https://sites.google.com/view/3-card-blind/format-info/rules">3-Card Blind</a>. Inoffizielles Fanprojekt, nicht mit Wizards of the Coast verbunden. Im Online-Raum verbinden sich die Browser direkt miteinander, ohne eigenen Server.</p></footer>
+<footer class="band"><p>Regeln nach <a href="https://mtg.wiki/page/3-Card_Blind">MTG Wiki</a> und <a href="https://sites.google.com/view/3-card-blind/format-info/rules">3-Card Blind</a>. Inoffizielles Fanprojekt, nicht mit Wizards of the Coast verbunden. Im Online-Raum verbinden sich die Browser direkt miteinander, ohne eigenen Server. Kartentexte kommen von <a href="https://scryfall.com">Scryfall</a>.</p></footer>
 
+<script src="solver.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='3cb-v1';
@@ -211,6 +214,8 @@ const apply=(a,cid,boss)=>{
  else if(boss&&a.t==='wipe')S=fresh();
  return ''};
 const act=a=>{
+ if(job&&['next','hide','wipe'].includes(a.t)){end();$('m5').textContent=''}
+ if(a.t==='next'){$('m5').textContent='';$('why').innerHTML=''}
  if(R)R.err='';
  if(R?.role==='guest'){if(R.c?.open)R.c.send(a);else R.err='Gerade keine Verbindung. Bitte gleich nochmals versuchen.';draw();return ''}
  const m=apply(a,R?.cid,true);if(R){R.err=m;cast()}draw();return m};
@@ -237,9 +242,59 @@ let arm=0;
 $('wip').onclick=()=>{if(!arm){$('wip').textContent='Wirklich alles löschen?';arm=setTimeout(()=>{arm=0;$('wip').textContent='Alles zurücksetzen'},4000);return}
  clearTimeout(arm);arm=0;$('wip').textContent='Alles zurücksetzen';act({t:'wipe'});$('m3').textContent='Zurückgesetzt.'};
 
-// ---------- Online-Raum (PeerJS) ----------
-// Räume brauchen freie Netzwerkverbindungen, die es nur auf der eigenen Webseite gibt.
+// ---------- Spiele ausrechnen (solver.js) ----------
+// Räume und der Rechner brauchen freie Netzwerkverbindungen, die es nur auf der eigenen Webseite gibt.
 const NET=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+const CK='3cb-cards-v1',cards=ls.get(CK)||{};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const slim=c=>({name:c.name,layout:c.layout,type_line:c.type_line,oracle_text:c.oracle_text,mana_cost:c.mana_cost,cmc:c.cmc,colors:c.colors,power:c.power,toughness:c.toughness,...(c.card_faces?{card_faces:1}:{})});
+const load=async names=>{ // Kartendaten holen; unbekannte Namen zusätzlich als fremdsprachigen Namen suchen
+ const miss=[...new Set(names.map(norm))].filter(n=>!cards[n]);
+ for(let i=0;i<miss.length;i+=70){
+  const part=miss.slice(i,i+70),q=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({identifiers:part.map(name=>({name}))})});
+  if(!q.ok)throw 0;const d=await q.json();
+  for(const c of d.data)for(const n of part)if(norm(c.name)===n||norm(c.name.split(' // ')[0])===n)cards[n]=slim(c)}
+ for(const n of miss)if(!cards[n]){
+  await wait(120);const q=await fetch('https://api.scryfall.com/cards/search?q='+encodeURIComponent('lang:any !"'+n.replace(/"/g,'')+'"'));
+  if(q.ok){const d=await q.json();if(d.data?.[0]){
+   await wait(120);const e=await fetch('https://api.scryfall.com/cards/named?exact='+encodeURIComponent(d.data[0].name));if(e.ok)cards[n]=slim(await e.json())}}
+  else if(q.status!==404)throw 0}
+ ls.set(CK,cards)};
+let job=null;
+const end=()=>{job?.ws.forEach(w=>w.terminate());job=null;$('calc').disabled=!NET;$('stop').hidden=true};
+$('calc').disabled=!NET;if(!NET)$('m5').textContent='Das Ausrechnen klappt nur auf lalordi97.github.io/3-card-blind.';
+$('stop').onclick=()=>{end();$('m5').textContent='Abgebrochen.'};
+$('calc').onclick=async()=>{
+ if(job)return;
+ const games=pairs().flatMap(([a,b])=>[[a,b],[b,a]]).filter(([a,b])=>!S.res[a.id+'>'+b.id]).map(([a,b])=>({k:a.id+'>'+b.id,x:a,y:b}));
+ $('why').innerHTML='';
+ if(!games.length){$('m5').textContent='Es sind schon alle Spiele eingetragen.';return}
+ const me=job={ws:[]},notes=new Set(),note=s=>{notes.add(s);$('why').innerHTML=[...notes].map(x=>`<li>${esc(x)}</li>`).join('')};
+ $('calc').disabled=true;$('stop').hidden=false;$('m5').textContent='Kartentexte werden geladen …';
+ try{await load(S.players.flatMap(p=>p.cards))}catch(e){if(job===me){end();$('m5').textContent='Scryfall ist gerade nicht erreichbar. Bitte später nochmals versuchen.'}return}
+ if(job!==me)return;
+ const get=c=>cards[norm(c)],bad=new Set();
+ for(const p of S.players)for(const c of p.cards){const d=get(c),b=d?Solver3cb.parseCard(d).bad:null;
+  if(!d){bad.add(p.id);note(`«${c}» habe ich nicht gefunden. Ist der Name richtig geschrieben?`)}
+  else if(b.length){bad.add(p.id);note(`${d.name} verstehe ich nicht: ${b[0].replace(/~/g,'diese Karte').slice(0,120)}`)}}
+ const todo=games.filter(g=>!bad.has(g.x.id)&&!bad.has(g.y.id)),all=todo.length,skip=games.length-all;let done=0,ok=0;
+ const fin=()=>{end();$('m5').textContent=`${ok} von ${games.length} Spielen ausgerechnet.`+(ok<games.length?' Den Rest tragt ihr von Hand ein.':'')};
+ if(!all)return fin();
+ const tell=()=>$('m5').textContent=`Rechne … ${done} von ${all} Spielen fertig.`;tell();
+ const next=w=>{const g=todo.shift();w.g=g;
+  if(!g){if(done===all)fin();return}
+  const n=[...g.x.cards,...g.y.cards].map(get),u=[...new Map(n.map(c=>[c.name,c])).values()];
+  w.postMessage({cards:u,games:[{k:g.k,a:n.slice(0,3).map(c=>c.name),b:n.slice(3).map(c=>c.name)}]})};
+ for(let i=0;i<Math.min(all,4,Math.max(1,(navigator.hardwareConcurrency||2)-1));i++){
+  const w=new Worker('solver.js');me.ws.push(w);
+  const got=r=>{if(job!==me||!w.g)return;const g=w.g;w.g=null;done++;
+   if(r.w===undefined)note(`${g.x.name} beginnt gegen ${g.y.name}: zu viele Möglichkeiten zum Durchrechnen.`);
+   else{ok++;if(!S.res[g.k])act({t:'res',k:g.k,v:r.w===2?'=':r.w===0?g.x.id:g.y.id})}
+   tell();next(w)};
+  w.onmessage=e=>{if(!e.data.done)got(e.data)};w.onerror=e=>{e.preventDefault();got({})};
+  next(w)}};
+
+// ---------- Online-Raum (PeerJS) ----------
 const PRX='lalordi97-3cb-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const ss={get:()=>{try{return sessionStorage.getItem('3cb-raum')}catch(e){return null}},set:v=>{try{v?sessionStorage.setItem('3cb-raum',v):sessionStorage.removeItem('3cb-raum')}catch(e){}}};
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>ABC[b%ABC.length]).join('');
