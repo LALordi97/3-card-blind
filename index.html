@@ -85,11 +85,13 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 <div id="open"><div id="decks"></div>
 <div id="two"><div><h3>Wer gewinnt?</h3><p class="mute">Pro Paarung zwei Spiele, jeder beginnt einmal. Lass sie ausrechnen oder tippt den Sieger selbst an.</p>
 <div class="row"><button class="go" id="calc">Spiele ausrechnen</button><button id="stop" hidden>Abbrechen</button></div><p class="msg" id="m5" role="status"></p><ul id="why" class="mute"></ul><div id="games"></div></div>
-<div><h3>Rangliste</h3><ol id="tab"></ol><p class="mute" id="left"></p><div class="row"><button class="go" id="next">Nächste Runde</button><button id="hide">Wieder verdecken</button></div></div></div></div>
+<div><h3>Rangliste</h3><ol id="tab"></ol><p class="mute" id="left"></p><p id="soon" hidden></p><div class="row"><button class="go" id="next">Nächste Runde</button><button id="hide">Wieder verdecken</button></div></div></div></div>
 </section>
 
 <style>#bann{background:var(--soft)}#bl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}#bl button{background:var(--bg)}#bf button{flex:none}#bf{display:flex;gap:10px;max-width:520px;margin-bottom:10px}#hist li{margin-bottom:8px}</style>
-<section class="band" id="bann"><h2>Bannliste</h2><p>Bannt nach jeder Runde eine oder mehrere Karten aus dem Siegerdeck, dann sieht die nächste Runde anders aus. Tippe eine Karte an, um sie wieder zu erlauben.</p>
+<section class="band" id="bann"><h2>Bannliste</h2><p>Bannt nach jeder Runde eine oder mehrere Karten aus dem Siegerdeck, dann sieht die nächste Runde anders aus. Ist der Schalter an, passiert das beim Klick auf «Nächste Runde» von selbst, bei Gleichstand für alle Siegerdecks. Tippe eine Karte an, um sie wieder zu erlauben.</p>
+<style>.sw{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.sw input{appearance:none;flex:none;width:52px;height:30px;min-height:0;border-radius:15px;padding:0;margin:0;background:var(--bg);border:1.5px solid var(--mute);position:relative;cursor:pointer}.sw input::after{content:"";position:absolute;top:4px;left:4px;width:19px;height:19px;border-radius:50%;background:var(--mute)}.sw input:checked{background:var(--wine);border-color:var(--wine)}.sw input:checked::after{left:26px;background:var(--hot)}#sws{margin:0 0 18px}</style>
+<div id="sws"><label class="sw"><input type="checkbox" role="switch" id="auto-ban">Siegerdeck automatisch bannen</label><label class="sw" id="bsw"><input type="checkbox" role="switch" id="keep-basic">Standardländer dabei verschonen</label></div>
 <ul id="bl"></ul><form id="bf"><input id="bi" aria-label="Karte bannen" placeholder="Kartenname" maxlength="60"><button class="go">Bannen</button></form>
 <div class="row"><button id="pre">Übliche Bannliste laden</button><button id="wip">Alles zurücksetzen</button></div><p class="msg" id="m3" role="status"></p>
 <div id="hw"><h3>Frühere Runden</h3><ol id="hist"></ol></div></section>
@@ -118,7 +120,7 @@ const norm=s=>s.trim().toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ');
 const uid=()=>Math.random().toString(36).slice(2,9);
 // Bannliste gemäss MTG Wiki (Grundbanns und übliche Zusatzbanns)
 const PRE=["Thassa's Oracle","Laboratory Maniac","Goblin Game","Balance","Black Lotus","Blackmail","Burning Inquiry","Cabal Therapy","Chain of Smog","Chancellor of the Annex","Ghost Quarter","Lion's Eye Diamond","Lupine Prototype","Mayor of Avabruck","Mishra's Workshop","Mind Rake","Mind Swords","Oko, Thief of Crowns","Shrieking Affliction","Strip Mine","Swarm Shambler","The Rack","Urza's Saga","Volatile Fault","Wasteland"];
-const fresh=()=>({n:1,players:[],open:false,res:{},ban:[],hist:[],demo:false});
+const fresh=()=>({n:1,players:[],open:false,res:{},ban:[],hist:[],demo:false,auto:false,basic:false});
 // res: Schlüssel "beginnt>gegner", Wert = id des Siegers oder "="
 const sample=()=>({...fresh(),demo:true,open:true,players:[
  {id:'t',name:'Timmy',cards:['Black Lotus','Black Lotus','Visara the Dreadful']},
@@ -130,7 +132,12 @@ let S;
 let R=null;
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const save=()=>{if(!R)ls.set(KEY,S);else if(R.role==='host')ls.set('3cb-host',{code:R.code,S})};
-const banned=c=>S.ban.some(b=>norm(b)===norm(c));
+const en=c=>cards[norm(c)]?.name||c; // englischer Name, falls die Karte schon geladen wurde
+const banned=c=>S.ban.some(b=>norm(en(b))===norm(en(c)));
+const BAS=/^(snow-covered )?(plains|island|swamp|mountain|forest|wastes)$/;
+// Karten, die beim Rundenwechsel gebannt werden: alle Decks mit der höchsten Punktzahl, sobald alles eingetragen ist
+const doomed=()=>{const t=table(),top=t.rows[0]?.n;if(!S.auto||!S.open||t.open||!top)return[];
+ return[...new Set(t.rows.filter(r=>r.n===top).flatMap(r=>r.p.cards).map(en))].filter(c=>!(S.basic&&BAS.test(norm(c)))&&!banned(c))};
 const check=p=>{
  if(p.name==='=')return 'Bitte einen anderen Namen wählen.';
  if(!p.name)return 'Bitte einen Namen eingeben.';
@@ -177,8 +184,10 @@ const draw=()=>{
   $('tab').innerHTML=t.rows.map(r=>`<li class="${r.n&&r.n===t.rows[0].n?'w':''}"><div><span>${esc(r.p.name)}</span><span>${r.n}</span></div><i style="width:${r.n/max*100}%"></i></li>`).join('');
   $('left').textContent=t.open?(t.open===1?'Noch 1 Spiel offen.':`Noch ${t.open} Spiele offen.`):'Alle Spiele eingetragen.';
   $('next').disabled=!boss&&t.open>0;
+  const dm=doomed();$('soon').hidden=!dm.length;$('soon').textContent='Mit der nächsten Runde gebannt: '+dm.join(', ')+'.';
  }
  $('bl').innerHTML=S.ban.map((c,i)=>`<li><button data-ub="${i}" aria-label="${esc(c)} wieder erlauben">${esc(c)} ×</button></li>`).join('')||'<li class="mute">Noch nichts gebannt.</li>';
+ $('auto-ban').checked=S.auto;$('keep-basic').checked=S.basic;$('bsw').hidden=!S.auto;
  $('hw').hidden=!S.hist.length;
  $('hist').innerHTML=S.hist.map(h=>`<li value="${h.n}">${h.rows.map(r=>`<b>${esc(r.name)}</b> ${r.n} (${esc(r.cards.join(', '))})`).join('; ')}</li>`).join('');
  save()};
@@ -206,8 +215,10 @@ const apply=(a,cid,boss)=>{
  else if(a.t==='ban')ban(str(a.c));
  else if(a.t==='unban')S.ban=S.ban.filter(b=>norm(b)!==norm(str(a.c)));
  else if(a.t==='pre')PRE.forEach(ban);
+ else if(a.t==='opt'){S.auto=!!a.auto;S.basic=!!a.basic}
  else if(a.t==='next'){
   if(!S.open||!boss&&table().open)return '';
+  doomed().forEach(ban);
   S.hist.push({n:S.n,rows:table().rows.map(r=>({name:r.p.name,cards:r.p.cards,n:r.n}))});S.n++;S.players=[];S.res={};S.open=false;S.demo=false}
  else if(boss&&a.t==='hide')S.open=false;
  else if(boss&&a.t==='del')drop(a.i);
@@ -234,9 +245,10 @@ $('rev').onclick=()=>{$('m4').textContent=act({t:'open'})};
 $('hide').onclick=()=>act({t:'hide'});
 $('games').onclick=e=>{const{k,v}=e.target.dataset;if(!k)return;act({t:'res',k,v:S.res[k]===v?null:v});document.querySelector(`[data-k="${CSS.escape(k)}"][data-v="${CSS.escape(v)}"]`)?.focus()};
 $('next').onclick=()=>{act({t:'next'});['c1','c2','c3'].forEach(i=>$(i).value='');$('runde').scrollIntoView()};
-$('own').onclick=()=>{S=fresh();draw()};
+$('own').onclick=()=>{S={...fresh(),auto:S.auto,basic:S.basic};draw()};
 $('bf').onsubmit=e=>{e.preventDefault();act({t:'ban',c:$('bi').value});$('bi').value=''};
 $('bl').onclick=e=>{const i=e.target.dataset.ub;if(i)act({t:'unban',c:S.ban[+i]})};
+$('auto-ban').onchange=$('keep-basic').onchange=()=>act({t:'opt',auto:$('auto-ban').checked,basic:$('keep-basic').checked});
 $('pre').onclick=()=>act({t:'pre'});
 let arm=0;
 $('wip').onclick=()=>{if(!arm){$('wip').textContent='Wirklich alles löschen?';arm=setTimeout(()=>{arm=0;$('wip').textContent='Alles zurücksetzen'},4000);return}
@@ -304,14 +316,14 @@ const say=s=>{if(R&&R.st!==s){R.st=s;$('rs').textContent=s}};
 // Vor dem Aufdecken gehen keine Karten anderer Spieler über die Leitung.
 const cast=()=>{
  if(R?.role!=='host')return;
- const V={n:S.n,open:S.open,res:S.res,ban:S.ban,hist:S.hist,players:S.players.map(p=>({id:p.id,name:p.name,cards:S.open?p.cards:[]}))},w=waiting().map(m=>m.name||'Gast');
+ const V={auto:S.auto,basic:S.basic,n:S.n,open:S.open,res:S.res,ban:S.ban,hist:S.hist,players:S.players.map(p=>({id:p.id,name:p.name,cards:S.open?p.cards:[]}))},w=waiting().map(m=>m.name||'Gast');
  for(const g of R.g.values())if(g.cid&&g.c.open){const o=S.players.find(p=>p.cid===g.cid);g.c.send({t:'s',V,w,mine:o?{name:o.name,cards:o.cards}:null})}
  const n=mems().length;say(n===1?'Du bist noch allein hier. Schick den Link in den Chat.':n+' Personen im Raum. Lass diese Seite offen, du führst den Raum.')};
 const tidy=V=>{ // Daten vom Host in feste Formen bringen
  const s=(x,n=60)=>String(x??'').slice(0,n),a=x=>Array.isArray(x)?x:[],cs=x=>a(x).slice(0,3).map(c=>s(c));
  const pl=a(V?.players).map(p=>({id:s(p?.id),name:s(p?.name,30),cards:cs(p?.cards)})),ids=pl.map(p=>p.id),res={};
  for(const k in V?.res||{}){const x=k.split('>');if(x.length===2&&x.every(i=>ids.includes(i))&&[...x,'='].includes(V.res[k]))res[k]=V.res[k]}
- return{...fresh(),n:Number(V?.n)||1,open:!!V?.open,players:pl,res,ban:a(V?.ban).map(c=>s(c)),hist:a(V?.hist).map(h=>({n:Number(h?.n)||0,rows:a(h?.rows).map(r=>({name:s(r?.name,30),cards:cs(r?.cards),n:Number(r?.n)||0}))}))}};
+ return{...fresh(),auto:!!V?.auto,basic:!!V?.basic,n:Number(V?.n)||1,open:!!V?.open,players:pl,res,ban:a(V?.ban).map(c=>s(c)),hist:a(V?.hist).map(h=>({n:Number(h?.n)||0,rows:a(h?.rows).map(r=>({name:s(r?.name,30),cards:cs(r?.cards),n:Number(r?.n)||0}))}))}};
 const enter=(role,code)=>{
  R={role,code,cid:myId(),name:ls.get('3cb-name')||'',g:new Map(),st:'Verbinde …',err:'',wait:[],mine:null,tm:[]};
  clear();$('nm').value=R.name;$('m0').textContent='';$('m4').textContent='';ss.set(code);location.hash='raum-'+code;
@@ -326,7 +338,7 @@ const wire=(r,again)=>{ // gemeinsame Fehlerbehandlung
  r.p.on('error',e=>{if(R===r)again(e.type)})};
 
 const host=async(code,old)=>{
- const r=enter('host',code);S=old||{...fresh(),ban:S?.demo?[]:S?.ban||[]};draw();
+ const r=enter('host',code);S=old||{...fresh(),auto:!!S?.auto,basic:!!S?.basic,ban:S?.demo?[]:S?.ban||[]};draw();
  try{await lib()}catch(e){return noLib()}
  let tries=0;
  const open=()=>{
